@@ -6,7 +6,7 @@ Versão revisada com conteúdo real, sem menções a plataformas externas de age
 
 - `index.html` — estrutura da página e conteúdo
 - `styles.css` — paleta, responsividade e animações
-- `script.js` — menu mobile, animações, carrossel e estado do header
+- `script.js` — menu mobile, galeria, estado do header e métricas de cliques no WhatsApp
 - `images/` — imagens do projeto
 - `PALETA-CORES.md` — documentação da paleta aplicada
 - `REFERENCIAS-DESIGN.md` — critérios de direção visual usados

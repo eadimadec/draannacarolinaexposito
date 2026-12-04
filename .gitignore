@@ -1,0 +1,25 @@
+# Credenciais e variáveis locais
+.env
+.env.*
+*.pem
+*.key
+
+# Configurações locais de ferramentas
+.claude/settings.local.json
+.vscode/
+.idea/
+
+# Dependências e builds (caso o projeto ganhe alguma ferramenta)
+node_modules/
+dist/
+.cache/
+
+# Logs e temporários
+*.log
+npm-debug.log*
+*.tmp
+*.swp
+
+# Sistema
+.DS_Store
+Thumbs.db

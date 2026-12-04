@@ -1,27 +1,28 @@
-# Paleta de cores aplicada
+# Paleta e tipografia
 
-A paleta foi trocada para uma direção mais atual, limpa e clínica, sem degradês e sem aspecto envelhecido.
+O site apresenta duas especialidades com o mesmo peso. Cada uma tem a sua cor; o verde-escuro é a cor neutra da marca, usada em textos e nos botões gerais de agendamento.
 
-## Cores principais
+| Nome | Hex | Uso |
+|---|---|---|
+| Papel | `#F6F7F5` | Fundo principal |
+| Branco | `#FFFFFF` | Seções alternadas e cartões |
+| Tinta | `#15302B` | Texto, botões gerais, seção "A consulta", rodapé |
+| Tinta suave | `#4A5F5A` | Texto secundário |
+| Pediatria | `#2E7A66` / tom claro `#E4F0EA` | Painel, botão e marcadores de pediatria |
+| Genética | `#7A4470` / tom claro `#F2E9F0` | Painel, botão e marcadores de genética |
+| WhatsApp | `#1F7A4D` | Botão flutuante, barra mobile e rodapé |
 
-- Azul petróleo profundo: `#073B4A`
-- Verde teal clínico: `#0E7C86`
-- Coral suave para chamadas de ação: `#FF765C`
-- Azul muito claro para áreas de apoio: `#EEF7F9`
-- Branco para cards e leitura: `#FFFFFF`
-- Fundo branco-gelo: `#F7FAFC`
-- Texto principal: `#101828`
-- Texto secundário: `#667085`
+## Tipografia
 
-## Direção visual
+- **Newsreader** (serifada, 300–500): nome da médica, títulos e valores.
+- **Figtree** (sem serifa, 400–700): texto corrido, navegação e botões.
 
-A composição usa base clara, tipografia sem serifa e cores mais frescas. O teal sustenta o vínculo com saúde e confiança; o coral aparece apenas em ações importantes, evitando visual pesado ou antigo. O hero permanece com overlay sólido, sem qualquer degradê.
+## Animações
 
-## Onde foi aplicada
+- **Hélice do hero** (canvas): dupla hélice com um fio verde (pediatria) e um ameixa (genética). Ela se forma ao carregar a página, gira devagar, acelera um pouco ao rolar e se abre onde o mouse passa. No celular vira uma faixa horizontal abaixo da foto.
+- **Pediatria** (SVG): curva de crescimento com os percentis 3, 15, 50, 85 e 97. As curvas se desenham e um ponto percorre a mediana, marcando as consultas de puericultura.
+- **Genética** (canvas): dupla hélice horizontal. Ao passar o mouse, os pares de bases se separam naquele ponto.
+- **Agendamento final**: a curva da pediatria se redesenha e a hélice da genética desliza quando o mouse passa.
+- A foto do hero se revela e o nome sobe linha por linha; o restante aparece com revelações discretas ao rolar.
 
-- Cabeçalho claro e moderno
-- Hero com overlay sólido azul-petróleo
-- Botões principais em coral suave
-- Cards brancos, borda fina e sombra reduzida
-- Seções alternadas em branco-gelo e azul muito claro
-- Área de contato e rodapé em azul-petróleo profundo
+As animações rodam só quando estão visíveis na tela e ficam paradas, no quadro final, para quem prefere movimento reduzido.
