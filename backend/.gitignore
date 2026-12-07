@@ -1,0 +1,4 @@
+node_modules/
+logs/
+dev-credentials.json
+.parse.local

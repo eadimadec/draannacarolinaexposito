@@ -1,0 +1,4 @@
+User-agent: *
+Disallow: /painel/
+
+Sitemap: https://draannacarolinaexposito.com.br/sitemap.xml

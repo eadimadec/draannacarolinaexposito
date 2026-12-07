@@ -1,0 +1,8 @@
+# GitHub Pages (Jekyll): o que NÃO é publicado no site.
+# O backend roda na Back4App; o código fica no repositório, mas não é servido.
+exclude:
+  - backend
+  - README.md
+  - PALETA-CORES.md
+  - REFERENCIAS-DESIGN.md
+  - "*.code-workspace"

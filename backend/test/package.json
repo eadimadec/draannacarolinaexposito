@@ -1,0 +1,14 @@
+{
+  "name": "draannacarolina_backend_tests",
+  "private": true,
+  "description": "Teste ponta a ponta do Cloud Code com um Parse Server local e MongoDB em memória",
+  "scripts": {
+    "test": "node run.js",
+    "dev": "node dev.js"
+  },
+  "devDependencies": {
+    "express": "4.21.1",
+    "mongodb-memory-server": "10.1.2",
+    "parse-server": "7.3.0"
+  }
+}

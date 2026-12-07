@@ -190,13 +190,22 @@
         const splitWords = (h) => {
             const text = h.textContent.trim().replace(/\s+/g, " ");
             h.setAttribute("aria-label", text);
-            h.innerHTML = text.split(" ").map((w, i) =>
-                `<span class="w" aria-hidden="true"><span style="--i:${i}">${w}</span></span>`
-            ).join(" ");
+            h.textContent = "";
+            text.split(" ").forEach((w, i) => {
+                if (i) h.appendChild(document.createTextNode(" "));
+                const outer = document.createElement("span");
+                outer.className = "w";
+                outer.setAttribute("aria-hidden", "true");
+                const inner = document.createElement("span");
+                inner.style.setProperty("--i", i);
+                inner.textContent = w;
+                outer.appendChild(inner);
+                h.appendChild(outer);
+            });
             h.classList.add("split");
         };
         const heroTitle = document.querySelector(".hero-title");
-        const headings = [...document.querySelectorAll("main h2")];
+        const headings = [...document.querySelectorAll("main h2:not(.no-split)")];
         if (!reduceMotion) {
             if (heroTitle) {
                 splitWords(heroTitle);

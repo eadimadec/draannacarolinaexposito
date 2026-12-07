@@ -1,0 +1,10 @@
+{
+  "name": "draannacarolina_backend",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Back4App Cloud Code do site da Dra. Anna Carolina: blog público e painel de gestão",
+  "main": "main.js",
+  "engines": {
+    "node": ">=18"
+  }
+}

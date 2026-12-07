@@ -11,6 +11,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@400;500;600&family=Red+Hat+Text:wght@400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="blog/blog.css">
     <link rel="icon" href="favicon.svg" type="image/svg+xml">
     <link rel="canonical" href="https://draannacarolinaexposito.com.br/">
     <meta property="og:type" content="website">
@@ -84,6 +85,7 @@
                 <a href="#consulta">A consulta</a>
                 <a href="#locais">Locais</a>
                 <a href="#valores">Valores</a>
+                <a href="/blog/">Blog</a>
                 <a href="#duvidas">Dúvidas</a>
                 <a href="https://wa.me/559884753762" class="nav-cta js-wa" data-cta="menu" data-msg="Olá! Gostaria de agendar uma consulta com a Dra. Anna Carolina." target="_blank" rel="noopener">Agendar consulta</a>
             </nav>
@@ -432,6 +434,20 @@
             </div>
         </section>
 
+        <!-- DO BLOG (aparece quando houver publicações) -->
+        <section class="section s-white" id="blog" aria-labelledby="home-blog-title" data-home-blog hidden>
+            <div class="wrap">
+                <div class="home-blog-head">
+                    <div class="section-head">
+                        <h2 id="home-blog-title">Do blog</h2>
+                        <p>Orientações para as famílias sobre saúde infantil, desenvolvimento e genética.</p>
+                    </div>
+                    <a href="/blog/" class="text-link">Ver todas as publicações</a>
+                </div>
+                <div class="blog-grid" data-home-grid></div>
+            </div>
+        </section>
+
         <!-- AGENDAR -->
         <section class="section s-deep cta" id="agendar" aria-labelledby="agendar-title">
             <div class="wrap cta-grid">
@@ -497,6 +513,9 @@
         </a>
     </div>
 
+    <script src="assets/js/config.js"></script>
+    <script src="assets/js/api.js"></script>
     <script src="script.js"></script>
+    <script src="blog/blog.js"></script>
 </body>
 </html>
