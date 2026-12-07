@@ -1225,7 +1225,7 @@
         const pwForm = h("form", { class: "card card-pad", novalidate: true },
             h("p", { class: "card-title", text: "Senha" }),
             h("div", { class: "field" }, h("label", { for: "p-current", text: "Senha atual" }), current),
-            h("div", { class: "field" }, h("label", { for: "p-new", text: "Nova senha" }), next, h("p", { class: "hint", text: "Pelo menos 10 caracteres, com letras e números." })),
+            h("div", { class: "field" }, h("label", { for: "p-new", text: "Nova senha" }), next, h("p", { class: "hint", text: "Pelo menos 8 caracteres, com letras e números." })),
             h("div", { class: "field" }, h("label", { for: "p-confirm", text: "Repita a nova senha" }), confirmPw),
             h("p", { class: "hint", text: "Ao trocar, as sessões abertas em outros aparelhos são encerradas." }),
             h("br"), pwSubmit);

@@ -64,11 +64,11 @@ function assertValidEmail(value, label) {
   return email;
 }
 
-// Senha: pelo menos 10 caracteres, com letra e número, e sem ser um caractere repetido.
+// Senha: pelo menos 8 caracteres, com letra e número, e sem ser um caractere repetido.
 function assertPasswordStrength(value) {
   const password = value === undefined || value === null ? '' : value.toString();
-  if (password.length < 10) {
-    throw new Error('A senha deve ter pelo menos 10 caracteres.');
+  if (password.length < 8) {
+    throw new Error('A senha deve ter pelo menos 8 caracteres.');
   }
   if (password.length > 128) {
     throw new Error('A senha pode ter no máximo 128 caracteres.');

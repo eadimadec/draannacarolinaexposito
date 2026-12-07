@@ -74,7 +74,7 @@ async function job(name, params) {
   res = await fn('painel-auth-me', {}, admin);
   check('auth-me funciona com senha provisória', res.success && res.response.permissions.includes('team.manage'), res);
   res = await fn('painel-auth-change-password', { currentPassword: 'provisoria-123', newPassword: 'curta1' }, admin);
-  check('senha fraca recusada', !res.success && /10 caracteres/.test(res.error), res);
+  check('senha fraca recusada', !res.success && /8 caracteres/.test(res.error), res);
   res = await fn('painel-auth-change-password', { currentPassword: 'provisoria-123', newPassword: 'somenteletrasaqui' }, admin);
   check('senha sem número recusada', !res.success && /letras e números/.test(res.error), res);
   res = await fn('painel-auth-change-password', { currentPassword: 'provisoria-123', newPassword: 'Pediatria-genetica-2026' }, admin);
