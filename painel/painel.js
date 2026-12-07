@@ -461,7 +461,7 @@
             placeholder: "Escreva aqui. Use a barra acima para títulos, listas, links e imagens.\n\nDeixe uma linha em branco entre os parágrafos." });
         const preview = h("div", { class: "prose" });
         const words = h("span");
-        const compose = h("div", { class: "card compose", "data-mode": window.innerWidth > 1300 ? "split" : "write" });
+        const compose = h("div", { class: "card compose", "data-mode": "write" });
 
         const excerpt = h("textarea", { rows: "3", maxlength: "300", value: post.excerpt, disabled: readOnly, id: "f-excerpt" });
         const catSelect = h("select", { id: "f-category", disabled: readOnly },
@@ -492,31 +492,24 @@
 
         // ----- Barra de formatação -----
         const tool = (label, title, action) => h("button", { type: "button", class: "tool", title, "aria-label": title, onclick: action, disabled: readOnly }, label);
-        const modes = h("div", { class: "compose-modes", role: "group", "aria-label": "Modo de visualização" });
+        const previewBtn = h("button", { type: "button", class: "compose-preview-toggle", "aria-pressed": "false", text: "Ver como fica" });
         const setMode = (mode) => {
             compose.dataset.mode = mode;
-            $$("button", modes).forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.mode === mode)));
-            if (mode !== "write") renderPreview();
+            previewBtn.setAttribute("aria-pressed", String(mode === "preview"));
+            previewBtn.textContent = mode === "preview" ? "Voltar a escrever" : "Ver como fica";
+            $$(".tool", compose).forEach((b) => { b.disabled = readOnly || mode === "preview"; });
+            if (mode === "preview") renderPreview();
         };
-        [["write", "Escrever"], ["split", "Lado a lado"], ["preview", "Ver como fica"]].forEach(([mode, label]) => {
-            modes.appendChild(h("button", { type: "button", "data-mode": mode, text: label, onclick: () => setMode(mode) }));
-        });
+        previewBtn.addEventListener("click", () => setMode(compose.dataset.mode === "preview" ? "write" : "preview"));
         const bar = h("div", { class: "compose-bar", role: "toolbar", "aria-label": "Formatação" },
-            tool("T", "Título de seção", () => linePrefix("## ")),
-            tool("t", "Subtítulo", () => linePrefix("### ")),
-            h("span", { class: "tool-sep" }),
-            tool(h("b", { text: "B" }), "Negrito (Ctrl+B)", () => wrap("**", "**", "texto em negrito")),
+            tool("Título", "Título de seção", () => linePrefix("## ")),
+            tool(h("b", { text: "N" }), "Negrito (Ctrl+B)", () => wrap("**", "**", "texto em negrito")),
             tool(h("i", { text: "I" }), "Itálico (Ctrl+I)", () => wrap("*", "*", "texto em itálico")),
-            h("span", { class: "tool-sep" }),
-            tool("•", "Lista", () => linePrefix("- ")),
-            tool("1.", "Lista numerada", () => linePrefix("1. ")),
-            tool("❝", "Citação", () => linePrefix("> ")),
-            tool("!", "Destaque (caixa colorida)", () => insertBlock("> [!importante]\n> Escreva aqui o aviso em destaque.")),
-            h("span", { class: "tool-sep" }),
-            tool("🔗", "Link", insertLink),
-            tool("🖼", "Imagem no texto", insertImage),
-            tool("—", "Divisória", () => insertBlock("---")),
-            modes);
+            tool("Lista", "Lista", () => linePrefix("- ")),
+            tool("Link", "Link", insertLink),
+            tool("Imagem", "Imagem no meio do texto", insertImage),
+            tool("Aviso", "Caixa de aviso em destaque", () => insertBlock("> [!importante]\n> Escreva aqui o aviso em destaque.")),
+            previewBtn);
         compose.append(bar,
             h("div", { class: "compose-body" }, h("div", { class: "compose-write" }, body), h("div", { class: "compose-preview", "aria-label": "Pré-visualização" }, preview)),
             h("div", { class: "compose-foot" }, words, h("span", { text: "Ctrl+S salva" })));
@@ -600,7 +593,7 @@
         });
 
         const renderPreview = () => {
-            if (compose.dataset.mode === "write") return;
+            if (compose.dataset.mode !== "preview") return;
             preview.innerHTML = md.render(body.value);
         };
         const updateWords = () => {
@@ -626,84 +619,108 @@
         }
 
         // ----- Capa -----
+        // Mostra a capa no mesmo recorte do blog (16:9) e avisa se a imagem
+        // for pequena ou de outro formato.
         const coverBox = h("div", { class: "cover-box" });
+        async function chooseCover() {
+            const m = await pickMedia({ purpose: "cover" });
+            if (m) { cover = m; if (!coverAlt.value && m.alt) coverAlt.value = m.alt; renderCover(); markDirty(); }
+        }
+        function coverWarning(m) {
+            if (!m || !m.width || !m.height) return null;
+            if (m.width < 1200) return `Imagem pequena (${m.width} × ${m.height} px): pode ficar borrada. O ideal é 1600 × 900 px.`;
+            const ratio = m.width / m.height;
+            if (ratio < 1.5 || ratio > 2.1) return `Formato ${m.width > m.height ? "pouco alongado" : "vertical"} (${m.width} × ${m.height} px): o blog corta as bordas, como você vê acima. O ideal é horizontal, 16:9.`;
+            return null;
+        }
         function renderCover() {
-            const actions = h("div", { class: "cover-actions" },
-                h("button", { type: "button", class: "pbtn pbtn-ghost pbtn-sm", text: cover ? "Trocar" : "Escolher imagem", disabled: readOnly, onclick: async () => {
-                    const m = await pickMedia();
-                    if (m) { cover = m; if (!coverAlt.value && m.alt) coverAlt.value = m.alt; renderCover(); markDirty(); }
-                } }),
-                cover ? h("button", { type: "button", class: "pbtn pbtn-quiet pbtn-sm", text: "Remover", disabled: readOnly, onclick: () => { cover = null; renderCover(); markDirty(); } }) : null);
+            if (!cover) {
+                coverBox.replaceChildren(h("button", { type: "button", class: "cover-empty", disabled: readOnly, onclick: chooseCover },
+                    h("strong", { text: "+ Imagem de capa" }),
+                    h("span", { text: "Horizontal, ideal 1600 × 900 px (16:9). Aparece na lista do blog e quando o link é compartilhado." })));
+                return;
+            }
+            const warn = coverWarning(cover);
             coverBox.replaceChildren(
-                cover ? h("img", { class: "cover-preview", src: cover.url, alt: "" }) : h("div", { class: "cover-empty", text: "Sem imagem de capa. Ela aparece na lista do blog e quando o link é compartilhado." }),
-                actions,
-                cover ? h("div", { class: "field" }, h("div", { class: "field-row" }, h("label", { for: "f-cover-alt", text: "Descrição da imagem" }), counter(coverAlt, 200)), coverAlt) : null);
+                h("div", { class: "cover-frame" },
+                    h("img", { class: "cover-preview", src: cover.url, alt: "" }),
+                    readOnly ? null : h("div", { class: "cover-actions" },
+                        h("button", { type: "button", class: "pbtn pbtn-ghost pbtn-sm", text: "Trocar", onclick: chooseCover }),
+                        h("button", { type: "button", class: "pbtn pbtn-ghost pbtn-sm", text: "Remover", onclick: () => { cover = null; renderCover(); markDirty(); } }))),
+                warn ? h("p", { class: "cover-warn", text: warn }) : null,
+                h("div", { class: "field cover-alt" }, h("div", { class: "field-row" }, h("label", { for: "f-cover-alt", text: "Descrição da imagem (para quem não enxerga)" }), counter(coverAlt, 200)), coverAlt));
         }
 
-        // ----- Prévia do Google -----
-        const serpTitle = h("p", { class: "serp-title" });
-        const serpDesc = h("p", { class: "serp-desc" });
-        const serpUrl = h("p", { class: "serp-url" });
-        const updateSerp = () => {
-            serpTitle.textContent = (seoTitle.value || title.value || "Título da publicação") + " | Dra. Anna Carolina Expósito";
-            serpDesc.textContent = seoDesc.value || excerpt.value || "O resumo da publicação aparece aqui.";
-            serpUrl.textContent = "draannacarolinaexposito.com.br › blog › " + (slugCode.textContent || "");
-        };
-
-        // ----- Painel lateral: publicação -----
+        // ----- Publicação (no cabeçalho) -----
         const statusBadge = h("span");
-        const publishBox = h("div", { class: "card card-pad" });
+        const moreMenu = h("details", { class: "more-menu" });
+        // Fecha o menu ao clicar fora ou apertar Esc.
+        const closeMenu = (e) => {
+            if (!document.body.contains(moreMenu)) { document.removeEventListener("click", closeMenu); document.removeEventListener("keydown", closeMenu); return; }
+            if (e.type === "keydown" ? e.key === "Escape" : !moreMenu.contains(e.target)) moreMenu.open = false;
+        };
+        document.addEventListener("click", closeMenu);
+        document.addEventListener("keydown", closeMenu);
+        const isFuture = () => publishedAt.value && new Date(publishedAt.value) > new Date();
+        function menuItem(label, onclick, danger) {
+            return h("button", { type: "button", class: "more-item" + (danger ? " is-danger" : ""), text: label, onclick: (e) => { moreMenu.open = false; onclick(e); } });
+        }
+        async function deletePost(e) {
+            if (!(await confirmDialog("Excluir de vez?", `“${post.title}” e todas as versões anteriores serão apagadas. Isso não pode ser desfeito. Para só tirar do blog, use Arquivar.`, "Excluir", true))) return;
+            try {
+                await call("painel-post-delete", { id: post.id });
+                dirty = false; state.leaveGuard = null; localStorage.removeItem(backupKey);
+                toast("Publicação excluída.");
+                location.hash = "#/posts";
+            } catch (err) { toast(err.message, "error"); }
+        }
         function renderPublish() {
             statusBadge.replaceChildren(badge(post));
             const canPublish = can("posts.publish");
             const isLive = post.status === "published";
             const buttons = [];
+            const items = [];
             if (readOnly) {
-                buttons.push(h("p", { class: "hint", text: "Esta publicação já está no ar. Só uma editora ou administradora pode alterá-la." }));
+                buttons.push(h("span", { class: "hint", text: "Já publicada. Só uma editora ou administradora pode alterar." }));
             } else if (canPublish) {
                 if (isLive) {
-                    buttons.push(h("button", { type: "button", class: "pbtn pbtn-ped pbtn-block", text: "Salvar alterações no ar", onclick: (e) => save(e.currentTarget, {}) }));
-                    buttons.push(h("button", { type: "button", class: "pbtn pbtn-ghost pbtn-block", text: "Tirar do ar (voltar a rascunho)", onclick: async (e) => {
-                        if (await confirmDialog("Tirar do ar?", "A publicação deixa de aparecer no blog e volta a ser rascunho. Você pode publicar de novo quando quiser.", "Tirar do ar")) save(e.target, { status: "draft" });
-                    } }));
+                    buttons.push(h("button", { type: "button", class: "pbtn pbtn-ped", text: "Salvar alterações", onclick: (e) => save(e.currentTarget, {}) }));
+                    items.push(menuItem("Tirar do ar (voltar a rascunho)", async () => {
+                        if (await confirmDialog("Tirar do ar?", "A publicação deixa de aparecer no blog e volta a ser rascunho.", "Tirar do ar")) save(null, { status: "draft" });
+                    }));
                 } else {
-                    buttons.push(h("button", { type: "button", class: "pbtn pbtn-ped pbtn-block", text: "Publicar", onclick: (e) => {
-                        const future = publishedAt.value && new Date(publishedAt.value) > new Date();
-                        save(e.currentTarget, { status: "published" }, future ? "Publicação agendada." : "Publicado! Já está no blog.");
+                    buttons.push(h("button", { type: "button", class: "pbtn pbtn-ghost", text: "Salvar rascunho", onclick: (e) => save(e.currentTarget, { status: post.status === "archived" ? "draft" : undefined }) }));
+                    buttons.push(h("button", { type: "button", class: "pbtn pbtn-ped", "data-publish": "", text: isFuture() ? "Agendar" : "Publicar", onclick: (e) => {
+                        save(e.currentTarget, { status: "published" }, isFuture() ? "Publicação agendada." : "Publicado! Já está no blog.");
                     } }));
-                    buttons.push(h("button", { type: "button", class: "pbtn pbtn-ghost pbtn-block", text: "Salvar rascunho", onclick: (e) => save(e.currentTarget, { status: post.status === "archived" ? "draft" : undefined }) }));
                 }
                 if (post.id && post.status !== "archived") {
-                    buttons.push(h("button", { type: "button", class: "pbtn pbtn-quiet pbtn-block", text: "Arquivar", onclick: async (e) => {
-                        if (await confirmDialog("Arquivar publicação?", "Ela sai do blog e fica guardada na aba Arquivadas.", "Arquivar")) save(e.target, { status: "archived" });
-                    } }));
+                    items.push(menuItem("Arquivar", async () => {
+                        if (await confirmDialog("Arquivar publicação?", "Ela sai do blog e fica guardada na aba Arquivadas.", "Arquivar")) save(null, { status: "archived" });
+                    }));
                 }
             } else {
-                buttons.push(h("button", { type: "button", class: "pbtn pbtn-ped pbtn-block", text: post.status === "review" ? "Salvar (continua em revisão)" : "Enviar para revisão",
+                buttons.push(h("button", { type: "button", class: "pbtn pbtn-ghost", text: post.status === "review" ? "Voltar a rascunho" : "Salvar rascunho", onclick: (e) => save(e.currentTarget, { status: "draft" }) }));
+                buttons.push(h("button", { type: "button", class: "pbtn pbtn-ped", text: post.status === "review" ? "Salvar" : "Enviar para revisão",
                     onclick: (e) => save(e.currentTarget, { status: "review" }, "Enviado para revisão.") }));
-                buttons.push(h("button", { type: "button", class: "pbtn pbtn-ghost pbtn-block", text: post.status === "review" ? "Voltar a rascunho" : "Salvar rascunho", onclick: (e) => save(e.currentTarget, { status: "draft" }) }));
             }
-            const scheduleField = canPublish && !readOnly
-                ? h("div", { class: "field" },
-                    h("label", { for: "f-published-at", text: isLive ? "Data de publicação" : "Publicar em (opcional)" }),
-                    publishedAt,
-                    h("p", { class: "hint", text: isLive ? "Data mostrada no post." : "Vazio publica na hora. Uma data futura agenda a publicação." }))
-                : null;
-            publishBox.replaceChildren(
-                h("div", { class: "publish-state" }, h("span", { class: "label", text: "Situação" }), statusBadge),
-                post.effectiveStatus === "scheduled" ? h("p", { class: "hint", text: "Vai ao ar em " + fmtDateTime(post.publishedAt) + "." }) : null,
-                isLive && post.effectiveStatus !== "scheduled" ? h("p", { class: "hint" }, h("a", { href: postPublicUrl(post.slug), target: "_blank", rel: "noopener", text: "Abrir no blog ↗" })) : null,
-                scheduleField,
-                h("div", { class: "publish-actions" }, buttons));
-            renderHeadActions();
-        }
-        function renderHeadActions() {
-            const actions = [];
-            if (!readOnly) {
-                actions.push(h("button", { type: "button", class: "pbtn pbtn-ghost", text: "Salvar", onclick: (e) => save(e.currentTarget, {}) }));
+            if (isLive && post.effectiveStatus !== "scheduled") {
+                items.unshift(h("a", { class: "more-item", href: postPublicUrl(post.slug), target: "_blank", rel: "noopener", text: "Abrir no blog ↗" }));
             }
-            headActions.replaceChildren(...actions);
+            if (post.id) {
+                items.push(menuItem("Versões anteriores", () => showRevisions().catch((err) => toast(err.message, "error"))));
+                if (can("posts.delete") || (post.status === "draft" && !readOnly)) items.push(menuItem("Excluir publicação", deletePost, true));
+            }
+            moreMenu.replaceChildren(h("summary", { class: "pbtn pbtn-quiet", "aria-label": "Mais ações", text: "⋯" }), h("div", { class: "more-list" }, items));
+            moreMenu.hidden = !items.length;
+            headActions.replaceChildren(statusBadge, ...buttons, moreMenu);
+            scheduleNote.textContent = post.effectiveStatus === "scheduled" ? "Vai ao ar em " + fmtDateTime(post.publishedAt) + "." : "";
         }
+        const scheduleNote = h("p", { class: "hint schedule-note" });
+        publishedAt.addEventListener("input", () => {
+            const b = $("[data-publish]", headActions);
+            if (b) b.textContent = isFuture() ? "Agendar" : "Publicar";
+        });
 
         // ----- Salvar -----
         function payload() {
@@ -788,11 +805,9 @@
             title.style.height = "auto";
             title.style.height = title.scrollHeight + "px";
             if (!slugTouched) updateSlug(title.value);
-            updateSerp();
         });
         title.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); body.focus(); } });
         body.addEventListener("input", debounce(() => { renderPreview(); updateWords(); }, 150));
-        [seoTitle, seoDesc, excerpt].forEach((el) => el.addEventListener("input", updateSerp));
         const onKey = (e) => {
             if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "s") {
                 if (!document.body.contains(compose)) { document.removeEventListener("keydown", onKey); return; }
@@ -839,50 +854,39 @@
         // ----- Montagem -----
         renderCover();
         renderPublish();
-        updateSerp();
         updateWords();
         saveState.textContent = post.updatedAt ? "Salvo em " + fmtDateTime(post.updatedAt) : "Ainda não salvo";
 
-        const main = h("div", null,
+        const field = (id, label, input, hint, extra) => h("div", { class: "field" },
+            h("div", { class: "field-row" }, h("label", { for: id, text: label }), extra || null), input,
+            hint ? h("p", { class: "hint", text: hint }) : null);
+        const options = h("details", { class: "card card-pad editor-options" },
+            h("summary", null, h("strong", { text: "Mais opções" }), h("span", { class: "hint", text: "Resumo, etiquetas, agendamento, endereço e Google" })),
+            h("div", { class: "options-grid" },
+                field("f-excerpt", "Resumo", excerpt, "Aparece na lista do blog. Vazio, usamos o começo do texto.", counter(excerpt, 300)),
+                h("div", null,
+                    field("f-tags", "Etiquetas", tags, "Separe por vírgula. Até 10."),
+                    can("posts.publish") && !readOnly ? field("f-published-at", post.status === "published" ? "Data de publicação" : "Agendar publicação", publishedAt,
+                        post.status === "published" ? "Data mostrada no post." : "Deixe vazio para publicar na hora.") : null,
+                    can("posts.publish") ? h("label", { class: "check field" }, featured, h("span", { text: "Destacar no topo do blog" })) : null),
+                h("div", null,
+                    h("p", { class: "label", text: "Endereço" }), slugLine, slugEdit),
+                h("div", null,
+                    field("f-seo-title", "Título para o Google", seoTitle, "Vazio, usamos o título.", counter(seoTitle, 70)),
+                    field("f-seo-desc", "Descrição para o Google", seoDesc, "Vazio, usamos o resumo.", counter(seoDesc, 170))),
+                can("posts.publish") ? field("f-review-note", "Nota de revisão", reviewNote, "Recado para quem escreveu. Não sai no blog.") : null));
+
+        const catRow = h("div", { class: "editor-meta" },
+            h("label", { for: "f-category", text: "Categoria" }), catSelect,
+            can("categories.manage") ? h("a", { class: "hint", href: "#/categorias", text: "gerenciar" }) : null);
+
+        const main = h("div", { class: "editor" },
             restoreBanner,
             post.reviewNote ? h("div", { class: "review-note" }, h("strong", { text: "Nota de revisão: " }), post.reviewNote) : null,
-            title, slugLine, slugEdit, compose);
+            scheduleNote,
+            coverBox, title, catRow, compose, options);
 
-        const side = h("div", { class: "side-panel" },
-            publishBox,
-            h("div", { class: "card card-pad" },
-                h("div", { class: "field" }, h("label", { for: "f-category", text: "Categoria" }), catSelect,
-                    can("categories.manage") ? h("a", { class: "hint", href: "#/categorias", text: "Gerenciar categorias" }) : null),
-                h("div", { class: "field" }, h("label", { for: "f-tags", text: "Etiquetas" }), tags, h("p", { class: "hint", text: "Separe por vírgula. Até 10." })),
-                can("posts.publish") ? h("label", { class: "check field" }, featured, h("span", null, h("strong", { text: "Destaque" }), h("br"), h("span", { class: "hint", text: "Marca a publicação como destaque." }))) : null),
-            h("div", { class: "card card-pad" }, h("p", { class: "card-title", text: "Imagem de capa" }), coverBox),
-            h("div", { class: "card card-pad" },
-                h("div", { class: "field" }, h("div", { class: "field-row" }, h("label", { for: "f-excerpt", text: "Resumo" }), counter(excerpt, 300)), excerpt,
-                    h("p", { class: "hint", text: "Aparece na lista do blog e abaixo do título. Vazio, usamos o começo do texto." }))),
-            h("details", { class: "card card-pad panel-more" },
-                h("summary", { text: "Google e compartilhamento" }),
-                h("div", { class: "field" }, h("div", { class: "field-row" }, h("label", { for: "f-seo-title", text: "Título para o Google" }), counter(seoTitle, 70)), seoTitle),
-                h("div", { class: "field" }, h("div", { class: "field-row" }, h("label", { for: "f-seo-desc", text: "Descrição para o Google" }), counter(seoDesc, 170)), seoDesc),
-                h("div", { class: "serp", "aria-hidden": "true" }, serpUrl, serpTitle, serpDesc)),
-            can("posts.publish") ? h("details", { class: "card card-pad panel-more", open: Boolean(post.reviewNote) },
-                h("summary", { text: "Nota de revisão" }),
-                h("div", { class: "field" }, reviewNote, h("p", { class: "hint", text: "Recado para quem escreveu (aparece no topo do editor). Não sai no blog." }))) : null,
-            post.id ? h("div", { class: "card card-pad stack" },
-                h("button", { type: "button", class: "pbtn pbtn-ghost pbtn-block", text: "Versões anteriores", onclick: () => showRevisions().catch((e) => toast(e.message, "error")) }),
-                (can("posts.delete") || (post.status === "draft" && !readOnly))
-                    ? h("button", { type: "button", class: "pbtn pbtn-danger pbtn-block", text: "Excluir publicação", onclick: async (e) => {
-                        if (!(await confirmDialog("Excluir de vez?", `“${post.title}” e todas as versões anteriores serão apagadas. Isso não pode ser desfeito. Para só tirar do blog, use Arquivar.`, "Excluir", true))) return;
-                        busy(e.target, true);
-                        try {
-                            await call("painel-post-delete", { id: post.id });
-                            dirty = false; state.leaveGuard = null; localStorage.removeItem(backupKey);
-                            toast("Publicação excluída.");
-                            location.hash = "#/posts";
-                        } catch (err) { toast(err.message, "error"); busy(e.target, false); }
-                    } })
-                    : null) : null);
-
-        outlet.replaceChildren(head, h("div", { class: "editor" }, main, side));
+        outlet.replaceChildren(head, main);
         setMode(compose.dataset.mode);
         title.dispatchEvent(new Event("input"));
         dirty = false;
@@ -942,35 +946,55 @@
         }
     }
 
-    function dropzone(onFiles, label) {
+    // Tamanhos recomendados, mostrados onde se envia imagem.
+    const IMAGE_GUIDE = {
+        cover: "Capa: foto horizontal de 1600 × 900 px (formato 16:9). Mínimo 1200 × 675 px.",
+        inline: "Imagem no texto: até 1600 px de largura. Pode ser horizontal ou vertical.",
+        general: "Capa: 1600 × 900 px (horizontal, 16:9). Imagem no texto: até 1600 px de largura.",
+    };
+    const dims = (m) => (m.width && m.height ? `${m.width} × ${m.height} px` : "");
+
+    function dropzone(onFiles, label, guide) {
         const input = h("input", { type: "file", accept: "image/jpeg,image/png,image/webp,image/heic", multiple: true, hidden: true });
+        const status = h("span", { class: "dropzone-status", "aria-live": "polite" });
         const zone = h("label", { class: "dropzone" }, input,
             h("strong", { text: label || "Enviar imagens" }),
-            h("span", { text: "Arraste aqui ou clique para escolher. JPG, PNG ou WebP." }),
-            h("span", { class: "hint", text: "Fotos grandes são reduzidas automaticamente." }));
-        input.addEventListener("change", () => { onFiles([...input.files]); input.value = ""; });
+            h("span", { text: "Arraste aqui ou clique para escolher (JPG, PNG ou WebP)." }),
+            h("span", { class: "dropzone-guide", text: guide || IMAGE_GUIDE.general }),
+            h("span", { class: "hint", text: "Fotos maiores são reduzidas automaticamente, e os dados de localização são removidos." }),
+            status);
+        const run = async (files) => {
+            if (!files.length) return;
+            zone.classList.add("is-busy");
+            status.textContent = files.length > 1 ? `Enviando ${files.length} imagens…` : "Enviando…";
+            try { await onFiles(files); } finally { zone.classList.remove("is-busy"); status.textContent = ""; }
+        };
+        input.addEventListener("change", () => { const f = [...input.files]; input.value = ""; run(f); });
         ["dragenter", "dragover"].forEach((ev) => zone.addEventListener(ev, (e) => { e.preventDefault(); zone.classList.add("is-over"); }));
         ["dragleave", "drop"].forEach((ev) => zone.addEventListener(ev, (e) => { e.preventDefault(); zone.classList.remove("is-over"); }));
-        zone.addEventListener("drop", (e) => onFiles([...e.dataTransfer.files].filter((f) => f.type.startsWith("image/"))));
+        zone.addEventListener("drop", (e) => run([...e.dataTransfer.files].filter((f) => f.type.startsWith("image/"))));
         return zone;
     }
 
     // Escolher uma imagem da biblioteca (ou enviar uma nova).
-    async function pickMedia() {
+    // options.purpose: "cover" (capa) ou "inline" (imagem no texto).
+    async function pickMedia(options) {
         if (!can("media.upload")) { toast("Seu perfil não pode usar imagens.", "error"); return null; }
+        const purpose = (options && options.purpose) || "inline";
         let resolveFn;
         const grid = h("div", { class: "media-grid" }, h("div", { class: "loading-row" }, h("span", { class: "spinner" })));
         let closePicker = () => {};
         const pick = (item) => { resolveFn(item); closePicker(); };
         const tile = (m) => h("button", { type: "button", class: "media-pick", onclick: () => pick(m) },
-            h("img", { src: m.url, alt: "", loading: "lazy" }), h("span", { text: m.alt || "Sem descrição" }));
+            h("img", { src: m.url, alt: "", loading: "lazy" }), h("span", { text: m.alt || "Sem descrição" }), h("small", { text: dims(m) }));
         const zone = dropzone(async (files) => {
-            zone.classList.add("is-over");
-            await uploadFiles(files, (item) => { if (files.length === 1) pick(item); else grid.prepend(tile(item)); });
-            zone.classList.remove("is-over");
-        }, "Enviar nova imagem");
+            await uploadFiles(files, (item) => {
+                if (purpose === "cover" && item.width && item.width < 1200) toast(`Imagem pequena (${dims(item)}): pode ficar borrada na capa.`, "error");
+                if (files.length === 1) pick(item); else grid.prepend(tile(item));
+            });
+        }, purpose === "cover" ? "Enviar imagem de capa" : "Enviar nova imagem", IMAGE_GUIDE[purpose]);
         const promise = new Promise((res) => { resolveFn = res; });
-        openModal({ title: "Escolher imagem", wide: true, body: h("div", null, zone, grid), onOpen: (d, close) => { closePicker = () => close(true); } })
+        openModal({ title: purpose === "cover" ? "Imagem de capa" : "Escolher imagem", wide: true, body: h("div", null, zone, h("p", { class: "label picker-label", text: "Ou escolha uma já enviada" }), grid), onOpen: (d, close) => { closePicker = () => close(true); } })
             .then(() => resolveFn(null));
         call("painel-media-list", { page: 1 }).then(({ items }) => {
             grid.replaceChildren(...(items.length ? items.map(tile) : [h("p", { class: "hint", text: "Nenhuma imagem ainda. Envie a primeira acima." })]));
