@@ -27,32 +27,28 @@
         const hero = document.querySelector(".hero");
         const finalCta = document.querySelector("#agendar");
 
-        const stepsWrap = document.querySelector(".steps-wrap");
-        const stepsFill = document.querySelector(".steps-line span");
-        const stepItems = document.querySelectorAll(".steps li");
-        const updateSteps = () => {
-            if (!stepsWrap || !stepItems.length) return;
-            const r = stepsWrap.getBoundingClientRect();
-            const vh = window.innerHeight;
-            const t = Math.min(1, Math.max(0, (vh * 0.85 - r.top) / (vh * 0.5)));
-            const fill = reduceMotion ? 1 : t;
-            stepsFill?.style.setProperty("--fill", fill.toFixed(3));
-            stepItems.forEach((li, i) => {
-                const threshold = stepItems.length > 1 ? i / (stepItems.length - 1) : 0;
-                li.classList.toggle("lit", fill > 0 && fill >= threshold - 0.02);
-            });
-        };
+        const progress = document.createElement("span");
+        progress.className = "scroll-progress";
+        progress.setAttribute("aria-hidden", "true");
+        header?.appendChild(progress);
+        let lastY = window.scrollY;
 
         let ticking = false;
         const onScroll = () => {
             const y = window.scrollY;
             header?.classList.toggle("scrolled", y > 10);
+            const max = document.documentElement.scrollHeight - window.innerHeight;
+            progress.style.setProperty("--p", max > 0 ? (y / max).toFixed(4) : 0);
+            const menuOpen = document.querySelector(".nav.open");
+            if (!menuOpen && Math.abs(y - lastY) > 6) {
+                header?.classList.toggle("tucked", y > lastY && y > 480);
+                lastY = y;
+            }
             const pastHero = hero ? y > hero.offsetTop + hero.offsetHeight * 0.6 : y > 400;
             const atFinal = finalCta ? finalCta.getBoundingClientRect().top < window.innerHeight * 0.75 : false;
             const show = pastHero && !atFinal;
             floating?.classList.toggle("show", show);
             mobileBar?.classList.toggle("show", show);
-            updateSteps();
             ticking = false;
         };
         window.addEventListener("scroll", () => {
@@ -91,31 +87,6 @@
                 });
             }, { rootMargin: "-45% 0px -50% 0px" });
             sections.forEach(s => spy.observe(s));
-        }
-
-        /* ---------- Revelação ao rolar ---------- */
-        // itens irmãos entram em sequência curta
-        const groups = new Map();
-        document.querySelectorAll("[data-reveal]").forEach(el => {
-            const parent = el.parentElement;
-            const i = groups.get(parent) || 0;
-            el.style.setProperty("--d", `${Math.min(i, 5) * 90}ms`);
-            groups.set(parent, i + 1);
-        });
-
-        const revealables = document.querySelectorAll("[data-reveal]");
-        if ("IntersectionObserver" in window && !reduceMotion) {
-            const io = new IntersectionObserver((entries, obs) => {
-                entries.forEach(entry => {
-                    if (entry.isIntersecting) {
-                        entry.target.classList.add("in");
-                        obs.unobserve(entry.target);
-                    }
-                });
-            }, { threshold: 0.12, rootMargin: "0px 0px -6% 0px" });
-            revealables.forEach(el => io.observe(el));
-        } else {
-            revealables.forEach(el => el.classList.add("in"));
         }
 
         /* ---------- Dúvidas: abre e fecha com animação ---------- */
@@ -193,220 +164,245 @@
             updateGallery();
         }
 
-        /* ---------- Dupla hélice (canvas) ---------- */
-        const helices = [];
-        const genCanvas = document.querySelector('canvas[data-helix="gen"]');
-        if (genCanvas) {
-            const g = new Helix(genCanvas, {});
-            helices.push(g);
-            const art = genCanvas.parentElement;
-            art.addEventListener("pointermove", (e) => {
-                const r = genCanvas.getBoundingClientRect();
-                g.setPointer({ x: e.clientX - r.left, y: e.clientY - r.top });
-            });
-            art.addEventListener("pointerleave", () => g.setPointer(null));
-        }
-        // rolar a página dá um leve impulso na rotação
-        let lastY = window.scrollY;
-        window.addEventListener("scroll", () => {
-            const dy = Math.abs(window.scrollY - lastY);
-            lastY = window.scrollY;
-            helices.forEach(h => { h.boost = Math.min(5, h.boost + dy / 40); });
-        }, { passive: true });
-
-        /* ---------- Curva de crescimento ---------- */
+        /* ---------- Artes das especialidades ---------- */
         const growth = document.querySelector("svg.growth");
         if (growth) buildGrowthChart(growth);
+        const karyo = document.querySelector("svg.karyo");
+        if (karyo) buildKaryotype(karyo);
 
+        initMotion();
         onScroll();
     });
 
     /* ==========================================================
-       Dupla hélice: dois fios em projeção 3D simples. Cada par de
-       bases é uma linha dividida nas duas cores. O ponteiro "abre"
-       a hélice no ponto onde passa, separando os pares.
+       Movimento da página. Cada efeito tem um motivo:
+       títulos entram palavra por palavra, blocos sobem com
+       atraso curto entre irmãos, a linha do tempo se preenche
+       conforme a leitura, e no desktop botões e cartões reagem
+       ao cursor. Nada disso roda com movimento reduzido.
        ========================================================== */
-    function hexToRgba(hex, a) {
-        const n = parseInt(hex.slice(1), 16);
-        return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${a})`;
+    function initMotion() {
+        const fine = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+        const wide = window.matchMedia("(min-width: 961px)");
+        const hasIO = "IntersectionObserver" in window;
+
+        // títulos divididos em palavras
+        const splitWords = (h) => {
+            const text = h.textContent.trim().replace(/\s+/g, " ");
+            h.setAttribute("aria-label", text);
+            h.innerHTML = text.split(" ").map((w, i) =>
+                `<span class="w" aria-hidden="true"><span style="--i:${i}">${w}</span></span>`
+            ).join(" ");
+            h.classList.add("split");
+        };
+        const heroTitle = document.querySelector(".hero-title");
+        const headings = [...document.querySelectorAll("main h2")];
+        if (!reduceMotion) {
+            if (heroTitle) {
+                splitWords(heroTitle);
+                requestAnimationFrame(() => requestAnimationFrame(() => heroTitle.classList.add("is-in")));
+            }
+            headings.forEach(splitWords);
+        }
+
+        // blocos que sobem ao entrar na tela
+        const RISE = [
+            ".section-head p", ".section-head .btn",
+            ".spec", ".about-lead", ".about-text > p", ".about-actions",
+            ".steps li", ".steps-cta", ".place", ".gallery",
+            ".price-card", ".timeline h3", ".timeline-list li",
+            ".faq-side p", ".faq-side .btn", ".faq-list",
+            ".cta p", ".cta-choice"
+        ].join(",");
+        const risers = [...document.querySelectorAll(RISE)];
+        const counts = new Map();
+        risers.forEach(el => {
+            el.classList.add("rise");
+            const n = counts.get(el.parentElement) || 0;
+            el.style.setProperty("--d", `${Math.min(n, 6) * 80}ms`);
+            counts.set(el.parentElement, n + 1);
+        });
+        const banner = document.querySelector(".about-banner");
+        banner?.classList.add("wipe");
+
+        const watched = [...risers, ...headings, ...(banner ? [banner] : [])];
+        if (reduceMotion || !hasIO) {
+            watched.forEach(el => el.classList.add("is-in"));
+        } else {
+            const io = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (!entry.isIntersecting) return;
+                    const el = entry.target;
+                    el.classList.add("is-in");
+                    io.unobserve(el);
+                    // depois de entrar, o atraso não pode atrasar o hover
+                    setTimeout(() => el.style.removeProperty("--d"), 1600);
+                });
+            }, { threshold: .15, rootMargin: "0px 0px -8% 0px" });
+            watched.forEach(el => io.observe(el));
+        }
+
+        // linha do tempo: trilho que se preenche com a leitura
+        const lists = [...document.querySelectorAll(".timeline-list")];
+        const updateRails = () => {
+            const mark = window.innerHeight * .62;
+            lists.forEach(list => {
+                const r = list.getBoundingClientRect();
+                const p = Math.min(1, Math.max(0, (mark - r.top) / r.height));
+                list.style.setProperty("--rail", reduceMotion ? 1 : p.toFixed(4));
+                list.querySelectorAll("li").forEach(li => {
+                    const lr = li.getBoundingClientRect();
+                    li.classList.toggle("passed", reduceMotion || lr.top + 22 < mark);
+                });
+            });
+        };
+
+        // galeria: leve paralaxe das fotos dentro da moldura
+        const track = document.querySelector(".gallery-track");
+        const updateGallery = () => {
+            if (!track || reduceMotion) return;
+            const tr = track.getBoundingClientRect();
+            const mid = tr.left + tr.width / 2;
+            track.querySelectorAll("figure").forEach(f => {
+                const r = f.getBoundingClientRect();
+                const off = (r.left + r.width / 2 - mid) / tr.width;
+                f.style.setProperty("--shift", `${(off * -28).toFixed(1)}px`);
+            });
+        };
+        track?.addEventListener("scroll", () => requestAnimationFrame(updateGallery), { passive: true });
+
+        // herói: a foto desce mais devagar que a página
+        const heroArt = document.querySelector(".hero-art");
+        const updateHero = () => {
+            if (!heroArt || reduceMotion) return;
+            if (!wide.matches) { heroArt.style.removeProperty("--sy"); return; }
+            const y = Math.min(window.scrollY, 900);
+            heroArt.style.setProperty("--sy", `${(y * .12).toFixed(1)}px`);
+        };
+
+        let ticking = false;
+        const onScroll = () => { updateRails(); updateHero(); ticking = false; };
+        window.addEventListener("scroll", () => {
+            if (!ticking) { ticking = true; requestAnimationFrame(onScroll); }
+        }, { passive: true });
+        window.addEventListener("resize", () => { updateRails(); updateGallery(); }, { passive: true });
+        onScroll();
+        window.addEventListener("load", updateGallery);
+        updateGallery();
+
+        if (reduceMotion || !fine) return;
+
+        // herói: foto e heredograma respondem ao cursor em camadas
+        const hero = document.querySelector(".hero");
+        if (hero && heroArt) {
+            hero.addEventListener("pointermove", (e) => {
+                const r = hero.getBoundingClientRect();
+                heroArt.style.setProperty("--mx", ((e.clientX - r.left) / r.width - .5).toFixed(3));
+                heroArt.style.setProperty("--my", ((e.clientY - r.top) / r.height - .5).toFixed(3));
+            });
+            hero.addEventListener("pointerleave", () => {
+                heroArt.style.setProperty("--mx", 0);
+                heroArt.style.setProperty("--my", 0);
+            });
+        }
+
+        // botões principais puxam levemente na direção do cursor
+        document.querySelectorAll(".btn:not(.btn-sm), .nav-cta, .floating-whatsapp").forEach(btn => {
+            btn.addEventListener("pointermove", (e) => {
+                const r = btn.getBoundingClientRect();
+                const x = (e.clientX - r.left - r.width / 2) / r.width;
+                const y = (e.clientY - r.top - r.height / 2) / r.height;
+                btn.style.translate = `${(x * 8).toFixed(1)}px ${(y * 6).toFixed(1)}px`;
+            });
+            btn.addEventListener("pointerleave", () => { btn.style.translate = ""; });
+        });
+
+        // cartões com luz que segue o cursor
+        document.querySelectorAll(".spec, .place, .cta-choice, .price-card").forEach(card => {
+            card.classList.add("lit");
+            card.addEventListener("pointermove", (e) => {
+                const r = card.getBoundingClientRect();
+                card.style.setProperty("--lx", `${e.clientX - r.left}px`);
+                card.style.setProperty("--ly", `${e.clientY - r.top}px`);
+            });
+        });
     }
 
-    class Helix {
-        constructor(canvas, opts) {
-            this.c = canvas;
-            this.ctx = canvas.getContext("2d");
-            this.o = Object.assign({
-                amp: .27, period: 300, step: 17, speed: .3, tilt: -.16, offset: Math.PI * .78, unzip: 1.3,
-                strands: ["#7A4470", "#2F6F62"],
-                bases: { A: "#B97FAB", T: "#E5C3DC", C: "#4C9583", G: "#A8D2C4" },
-            }, opts);
-            this.t = 0;
-            this.intro = reduceMotion ? 1 : 0;
-            this.boost = 0;
-            this.pointer = null;
-            this.pPos = null;
-            this.pAmt = 0;
-            this.running = false;
-            // sequência fixa de pares de bases (A–T, T–A, C–G, G–C)
-            const pairs = [["A", "T"], ["T", "A"], ["C", "G"], ["G", "C"]];
-            let seed = 7;
-            this.seq = Array.from({ length: 400 }, () => {
-                seed = (seed * 9301 + 49297) % 233280;
-                return pairs[Math.floor((seed / 233280) * 4)];
-            });
-            // partículas ao fundo
-            this.motes = Array.from({ length: 16 }, (_, i) => ({
-                x: (i * 0.618) % 1, y: ((i * 0.377) + .1) % 1,
-                r: 1.2 + (i % 4) * .7, v: .006 + (i % 5) * .003, a: .12 + (i % 3) * .07,
-            }));
-            this.resize();
-            if ("ResizeObserver" in window) new ResizeObserver(() => this.resize()).observe(canvas);
-            if ("IntersectionObserver" in window) {
-                new IntersectionObserver(([entry]) => {
-                    entry.isIntersecting ? this.start() : this.stop();
-                }).observe(canvas);
-            } else {
-                this.start();
-            }
-        }
-        resize() {
-            const r = this.c.getBoundingClientRect();
-            if (!r.width || !r.height) return;
-            const dpr = Math.min(2, window.devicePixelRatio || 1);
-            this.w = r.width;
-            this.h = r.height;
-            this.c.width = Math.round(r.width * dpr);
-            this.c.height = Math.round(r.height * dpr);
-            this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-            this.dpr = dpr;
-            this.draw();
-        }
-        // posição do ponteiro em coordenadas do canvas; convertida para o eixo inclinado
-        setPointer(p) {
-            if (!p) { this.pointer = null; return; }
-            const dx = p.x - this.w / 2, dy = p.y - this.h / 2;
-            const c = Math.cos(-this.o.tilt), s = Math.sin(-this.o.tilt);
-            this.pointer = dx * c - dy * s;
-        }
-        start() {
-            if (reduceMotion) { this.draw(); return; }
-            if (this.running) return;
-            this.running = true;
-            this.last = performance.now();
-            const loop = (now) => {
-                if (!this.running) return;
-                const dt = Math.min(.05, (now - this.last) / 1000);
-                this.last = now;
-                this.update(dt);
-                this.draw();
-                this.raf = requestAnimationFrame(loop);
-            };
-            this.raf = requestAnimationFrame(loop);
-        }
-        stop() {
-            this.running = false;
-            cancelAnimationFrame(this.raf);
-        }
-        update(dt) {
-            this.t += dt * this.o.speed * (1 + this.boost);
-            this.boost *= Math.pow(.06, dt);
-            if (this.intro < 1) this.intro = Math.min(1, this.intro + dt / 2);
-            const target = this.pointer == null ? 0 : 1;
-            this.pAmt += (target - this.pAmt) * Math.min(1, dt * 4);
-            if (this.pointer != null) {
-                this.pPos = this.pPos == null ? this.pointer : this.pPos + (this.pointer - this.pPos) * Math.min(1, dt * 8);
-            }
-            this.motes.forEach(m => { m.x -= m.v * dt; if (m.x < -.05) m.x += 1.1; });
-        }
-        draw() {
-            const { ctx, o } = this;
-            if (!this.w) return;
-            const W = this.w, H = this.h;
-            ctx.clearRect(0, 0, W, H);
+    /* ==========================================================
+       Cariótipo: pares de cromossomos alinhados pelo centrômero,
+       com bandas claras e escuras. Uma banda fica destacada.
+       Os cromossomos se erguem quando a arte entra na tela.
+       ========================================================== */
+    function buildKaryotype(svg) {
+        const NS = "http://www.w3.org/2000/svg";
+        const el = (tag, attrs, parent) => {
+            const n = document.createElementNS(NS, tag);
+            Object.entries(attrs).forEach(([k, v]) => n.setAttribute(k, v));
+            (parent || svg).appendChild(n);
+            return n;
+        };
+        const CY = 168, W = 14, GAP = 4, PAIR = 50, X0 = 30;
+        const lens = [204, 192, 170, 158, 148, 138, 128, 116, 102, 90, 80, 70];
+        const cents = [.48, .4, .45, .3, .29, .36, .38, .34, .33, .4, .3, .42];
+        let seed = 11;
+        const rnd = () => { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; };
 
-            // partículas
-            this.motes.forEach(m => {
-                ctx.beginPath();
-                ctx.arc(m.x * W, m.y * H + Math.sin(this.t * 2 + m.x * 9) * 6, m.r, 0, Math.PI * 2);
-                ctx.fillStyle = hexToRgba(o.strands[0], m.a);
-                ctx.fill();
-            });
+        el("line", { x1: 12, y1: CY, x2: 628, y2: CY, class: "axis" });
 
-            ctx.save();
-            ctx.translate(W / 2, H / 2);
-            ctx.rotate(o.tilt);
-            const L = Math.hypot(W, H) + 120;
-            const A = H * o.amp;
-            const k = (Math.PI * 2) / o.period;
-            const ease = 1 - Math.pow(1 - this.intro, 3);
-            const phase0 = this.t * Math.PI * 2 * .25;
-            const shift = (this.t * 14) % o.step; // fluxo lento ao longo do eixo
-
-            const pts = [];
-            let idx = 0;
-            for (let s0 = -L / 2 - o.step; s0 <= L / 2 + o.step; s0 += o.step, idx++) {
-                const s = s0 - shift;
-                const u = (s + L / 2) / L;
-                const reveal = Math.min(1, Math.max(0, ease * 1.6 - u * .6));
-                let open = 0;
-                if (this.pAmt > .001 && this.pPos != null) {
-                    const d = (s - this.pPos) / (o.period * .3);
-                    open = Math.exp(-d * d) * this.pAmt * o.unzip;
+        lens.forEach((len, i) => {
+            const p = len * cents[i], q = len - p;
+            // bandas iguais nos dois homólogos do par
+            const bands = [];
+            [[-p + 8, -6], [6, q - 8]].forEach(([from, to]) => {
+                let y = from;
+                while (y < to - 6) {
+                    const h = 4 + rnd() * 9;
+                    const skip = 4 + rnd() * 12;
+                    if (y + h < to) bands.push({ y, h, dark: rnd() > .55 });
+                    y += h + skip;
                 }
-                const a = A * reveal * (1 + open * .5);
-                const ph = s * k + phase0;
-                const ph2 = ph + o.offset;
-                pts.push({
-                    x: s,
-                    y1: a * Math.sin(ph), z1: Math.cos(ph),
-                    y2: a * Math.sin(ph2), z2: Math.cos(ph2),
-                    open, reveal, pair: this.seq[(idx + Math.floor(this.t * 14 / o.step)) % this.seq.length],
+            });
+            [0, 1].forEach(k => {
+                const x = X0 + i * PAIR + k * (W + GAP);
+                const g = el("g", { class: "chr" });
+                g.style.setProperty("--i", i * 2 + k);
+                g.style.transformOrigin = `${x + W / 2}px ${CY}px`;
+                el("rect", { x, y: CY - p, width: W, height: p - 1.5, rx: W / 2, class: "arm" }, g);
+                el("rect", { x, y: CY + 1.5, width: W, height: q - 1.5, rx: W / 2, class: "arm" }, g);
+                bands.forEach((b, j) => {
+                    const hl = i === 4 && k === 1 && j === Math.floor(bands.length * .7);
+                    el("rect", { x: x + 1, y: CY + b.y, width: W - 2, height: b.h, class: `band${b.dark ? " dark" : ""}${hl ? " hl" : ""}` }, g);
+                    if (hl) el("circle", { cx: x + W / 2, cy: CY + b.y + b.h / 2, r: 13, class: "mark" });
                 });
-            }
-
-            // itens desenháveis, ordenados por profundidade
-            const items = [];
-            for (let i = 0; i < pts.length - 1; i++) {
-                const p = pts[i], q = pts[i + 1];
-                items.push({ kind: "seg", z: (p.z1 + q.z1) / 2, x1: p.x, y1: p.y1, x2: q.x, y2: q.y1, c: 0, r: p.reveal });
-                items.push({ kind: "seg", z: (p.z2 + q.z2) / 2, x1: p.x, y1: p.y2, x2: q.x, y2: q.y2, c: 1, r: p.reveal });
-            }
-            pts.forEach(p => items.push({ kind: "rung", z: (p.z1 + p.z2) / 2 - .05, p }));
-            items.sort((m, n) => m.z - n.z);
-
-            ctx.lineCap = "round";
-            items.forEach(it => {
-                const depth = (it.z + 1) / 2; // 0 = fundo, 1 = frente
-                if (it.kind === "seg") {
-                    if (it.r <= 0) return;
-                    ctx.beginPath();
-                    ctx.moveTo(it.x1, it.y1);
-                    ctx.lineTo(it.x2, it.y2);
-                    ctx.lineWidth = 2 + depth * 5.5;
-                    ctx.strokeStyle = hexToRgba(o.strands[it.c], (.22 + .78 * depth) * it.r);
-                    ctx.stroke();
-                } else {
-                    const p = it.p;
-                    if (p.reveal <= .05) return;
-                    const span = p.y2 - p.y1;
-                    if (Math.abs(span) < 4) return;
-                    const mid = p.y1 + span / 2;
-                    const gap = 2.5 + p.open * Math.abs(span) * .38;
-                    const dir = Math.sign(span);
-                    const alpha = (.28 + .62 * depth) * p.reveal;
-                    ctx.lineWidth = 3 + depth * 2.5;
-                    [[p.y1, mid - dir * gap, p.pair[0]], [p.y2, mid + dir * gap, p.pair[1]]].forEach(([from, to, base]) => {
-                        if (Math.sign(to - from) !== Math.sign(mid - from)) return;
-                        ctx.beginPath();
-                        ctx.moveTo(p.x, from);
-                        ctx.lineTo(p.x, to);
-                        ctx.strokeStyle = hexToRgba(o.bases[base], alpha);
-                        ctx.stroke();
-                    });
-                }
             });
-            ctx.restore();
-        }
+            const n = el("text", { x: X0 + i * PAIR + W + GAP / 2, y: 340, "text-anchor": "middle", class: "num" });
+            n.textContent = String(i + 1);
+        });
+
+        // destaca o par de homólogos sob o cursor
+        const pairs = [...svg.querySelectorAll(".chr")];
+        const nums = [...svg.querySelectorAll(".num")];
+        svg.addEventListener("pointermove", (e) => {
+            const m = svg.getScreenCTM();
+            if (!m) return;
+            const x = new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse()).x;
+            const i = Math.floor((x - X0 + GAP) / PAIR);
+            const on = i >= 0 && i < lens.length ? i : -1;
+            svg.classList.toggle("focus", on >= 0);
+            pairs.forEach((g, k) => g.classList.toggle("on", Math.floor(k / 2) === on));
+            nums.forEach((n, k) => n.classList.toggle("on", k === on));
+        });
+        svg.addEventListener("pointerleave", () => {
+            svg.classList.remove("focus");
+            pairs.forEach(g => g.classList.remove("on"));
+            nums.forEach(n => n.classList.remove("on"));
+        });
+
+        if (reduceMotion || !("IntersectionObserver" in window)) { svg.classList.add("in"); return; }
+        const io = new IntersectionObserver(([entry]) => {
+            if (entry.isIntersecting) { svg.classList.add("in"); io.disconnect(); }
+        }, { threshold: .35 });
+        io.observe(svg);
     }
 
     /* ==========================================================
@@ -461,8 +457,57 @@
         const halo = el("circle", { r: 14, class: "kid-halo", opacity: 0 });
         const kid = el("circle", { r: 6.5, class: "kid", opacity: 0 });
 
+        // leitura interativa: o ponto acompanha o cursor pela mediana
+        const guide = el("line", { x1: 0, y1: 40, x2: 0, y2: Y0, class: "guide" });
+        const tip = el("g", { class: "tip" });
+        const tipBg = el("rect", { x: -46, y: -40, width: 92, height: 26, rx: 13 }, tip);
+        const tipText = el("text", { x: 0, y: -22, "text-anchor": "middle" }, tip);
+        svg.appendChild(halo); svg.appendChild(kid);
+        let ready = false, target = 1, current = 1, raf = 0;
+        const ageLabel = (a) => {
+            const months = Math.round(a * 60);
+            const y = Math.floor(months / 12), m = months % 12;
+            if (y === 0) return m <= 1 ? "recém-nascido" : `${m} meses`;
+            const ys = `${y} ano${y > 1 ? "s" : ""}`;
+            return m ? `${ys} e ${m} m` : ys;
+        };
+        const place = (a) => {
+            const [x, y] = toXY(a, 1);
+            kid.setAttribute("cx", x); kid.setAttribute("cy", y);
+            halo.setAttribute("cx", x); halo.setAttribute("cy", y);
+            guide.setAttribute("x1", x); guide.setAttribute("x2", x);
+            const k = Math.min(2, Math.max(1, 560 / (svg.clientWidth || 640)));
+            const half = 46 * k;
+            tip.setAttribute("transform", `translate(${Math.min(X1 - half + 30, Math.max(X0 + half - 30, x))} ${y}) scale(${k.toFixed(2)})`);
+            tipText.textContent = ageLabel(a);
+            visits.forEach((v, i) => v.classList.toggle("passed", a >= visitAges[i] - .005));
+        };
+        const follow = () => {
+            current += (target - current) * .18;
+            if (Math.abs(target - current) < .001) current = target;
+            place(current);
+            raf = current === target ? 0 : requestAnimationFrame(follow);
+        };
+        const toLocalX = (e) => {
+            const m = svg.getScreenCTM();
+            return m ? new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse()).x : 0;
+        };
+        svg.addEventListener("pointermove", (e) => {
+            if (!ready) return;
+            target = Math.min(1, Math.max(0, (toLocalX(e) - X0) / (X1 - X0)));
+            svg.classList.add("reading");
+            if (!raf) raf = requestAnimationFrame(follow);
+        });
+        svg.addEventListener("pointerleave", () => {
+            if (!ready) return;
+            target = 1;
+            svg.classList.remove("reading");
+            if (!raf) raf = requestAnimationFrame(follow);
+        });
+
         const lens = paths.map(p => p.getTotalLength());
         const finalState = () => {
+            ready = true;
             paths.forEach(p => { p.style.strokeDasharray = "none"; });
             visits.forEach(v => v.setAttribute("opacity", 1));
             const pt = mid.getPointAtLength(lens[2]);
@@ -476,39 +521,38 @@
             p.style.strokeDashoffset = lens[i];
         });
 
-        let raf = null, started = false, visible = false, t0 = 0;
-        const DRAW = 1400, TRAVEL = 5200, HOLD = 1600;
+        let t0 = 0;
+        const DRAW = 1400, TRAVEL = 3600;
         const ease = (x) => 1 - Math.pow(1 - x, 3);
         const tick = (now) => {
-            if (!visible) { raf = null; return; }
             const t = now - t0;
             // 1) as curvas se desenham em sequência
             paths.forEach((p, i) => {
                 const local = Math.min(1, Math.max(0, (t - i * 120) / DRAW));
                 p.style.strokeDashoffset = lens[i] * (1 - ease(local));
             });
-            // 2) o ponto percorre a mediana em loop
-            const travelT = t - DRAW - 300;
+            // 2) o ponto percorre a mediana uma vez e para na última consulta
+            const travelT = t - DRAW - 200;
             if (travelT > 0) {
-                const cycle = travelT % (TRAVEL + HOLD);
-                const prog = Math.min(1, cycle / TRAVEL);
-                const pt = mid.getPointAtLength(lens[2] * ease(prog));
+                const prog = Math.min(1, travelT / TRAVEL);
+                const ageNow = ease(prog);
+                const pt = mid.getPointAtLength(lens[2] * ageNow);
                 kid.setAttribute("cx", pt.x); kid.setAttribute("cy", pt.y);
                 halo.setAttribute("cx", pt.x); halo.setAttribute("cy", pt.y);
                 kid.setAttribute("opacity", 1);
-                halo.setAttribute("r", 12 + Math.sin(now / 260) * 3);
                 halo.setAttribute("opacity", .18);
-                const ageNow = ease(prog);
                 visits.forEach((v, i) => v.setAttribute("opacity", ageNow >= visitAges[i] - .005 ? 1 : 0));
+                if (prog >= 1) { finalState(); return; }
             }
-            raf = requestAnimationFrame(tick);
+            requestAnimationFrame(tick);
         };
-        new IntersectionObserver(([entry]) => {
-            visible = entry.isIntersecting;
-            if (visible) {
-                if (!started) { started = true; t0 = performance.now(); }
-                if (!raf) raf = requestAnimationFrame(tick);
+        const io = new IntersectionObserver(([entry]) => {
+            if (entry.isIntersecting) {
+                io.disconnect();
+                t0 = performance.now();
+                requestAnimationFrame(tick);
             }
-        }, { threshold: .3 }).observe(svg);
+        }, { threshold: .35 });
+        io.observe(svg);
     }
 })();
