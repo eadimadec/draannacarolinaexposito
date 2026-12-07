@@ -50,9 +50,12 @@ const MASTER = 'dev-master-' + crypto.randomBytes(6).toString('hex');
     const html = fs.readFileSync(file, 'utf8').replace(/https:\/\/parseapi\.back4app\.com/g, `http://localhost:${PORT}`);
     res.type('html').send(html);
   });
+  // O código do backend e as credenciais de teste não são servidos.
+  app.use('/backend', (req, res) => res.status(404).send('404'));
   app.use(express.static(ROOT, { dotfiles: 'deny', index: 'index.html' }));
 
-  app.listen(PORT, async () => {
+  // Só aceita conexões desta máquina (não da rede local).
+  app.listen(PORT, '127.0.0.1', async () => {
     const base = `http://localhost:${PORT}/parse`;
     const M = { 'X-Parse-Application-Id': APP_ID, 'X-Parse-Master-Key': MASTER, 'Content-Type': 'application/json' };
     const H = { 'X-Parse-Application-Id': APP_ID, 'X-Parse-Javascript-Key': JS_KEY, 'Content-Type': 'application/json' };

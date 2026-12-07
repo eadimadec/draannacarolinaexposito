@@ -93,6 +93,7 @@ a[href^="tel:"] { white-space: nowrap; }
 .ico.flip { transform: scaleX(-1); }
 
 /* Texto só para leitores de tela */
+.svg-sprite { position: absolute; }
 .visually-hidden {
     position: absolute !important;
     width: 1px; height: 1px;
@@ -1022,6 +1023,9 @@ summary { text-wrap: balance; }
     @keyframes settle { from { transform: scale(1.12); } to { transform: scale(1); } }
 
     /* Heredograma: cada geração entra depois da anterior */
+    .pedigree .ped-g { --g: 0; }
+    .pedigree .ped-g.g1 { --g: 1; }
+    .pedigree .ped-g.g2 { --g: 2; }
     .js .pedigree .ln {
         stroke-dasharray: 1;
         stroke-dashoffset: 1;

@@ -11,11 +11,28 @@ function ok(traceId, payload) {
   };
 }
 
+// As mensagens escritas por nós (throw new Error('...')) vão para a tela. Erros
+// internos (do Parse, do banco ou bugs como TypeError) podem revelar detalhes
+// do servidor: vão só para o log, e o usuário recebe uma mensagem genérica com
+// o traceId para localizar o erro.
+const INTERNAL_ERRORS = [TypeError, ReferenceError, SyntaxError, RangeError];
+function publicMessage(error, traceId) {
+  if (typeof error === 'string') return error;
+  if (!error) return 'Erro inesperado.';
+  const isParse = typeof Parse !== 'undefined' && error instanceof Parse.Error;
+  const isInternal = isParse || INTERNAL_ERRORS.some((T) => error instanceof T) || /mongo|E11000|ECONN|ETIMEDOUT/i.test(error.message || '');
+  if (!isInternal) return error.message || 'Erro inesperado.';
+  console.error('[' + traceId + ']', error && (error.stack || error.message));
+  if (isParse && error.code === 101) return 'Item não encontrado. Ele pode ter sido excluído.';
+  if (isParse && error.code === 209) return 'Sessão expirada. Entre novamente.';
+  return 'Não foi possível concluir agora. Tente de novo em instantes. (código ' + traceId + ')';
+}
+
 function fail(traceId, error) {
   return {
     success: false,
     response: null,
-    error: typeof error === 'string' ? error : (error && error.message) || 'Erro inesperado.',
+    error: publicMessage(error, traceId),
     traceId: traceId,
   };
 }

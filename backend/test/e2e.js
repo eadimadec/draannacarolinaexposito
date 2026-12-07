@@ -258,6 +258,18 @@ async function job(name, params) {
   res = await fn('blog-post-get', { slug: 'como-funciona-a-teleconsulta' });
   check('rascunho da carga não é público', !res.success, res);
 
+  // ---------- Classes criadas por fora e erros internos ----------
+  // Como a B4aVehicle de exemplo da Back4App: classe que já existe, com acesso público.
+  r = await fetch(BASE + '/classes/ClasseIntrusa', { method: 'POST', headers: M, body: JSON.stringify({ x: 1 }) });
+  r = await fetch(BASE + '/classes/ClasseIntrusa', { headers: H });
+  check('(controle) classe nova nasce aberta', r.status === 200, await r.text());
+  s = await job('blog-setup');
+  check('blog-setup fecha classe criada por fora', s.status === 'succeeded' && /ClasseIntrusa/.test(s.message), s);
+  r = await fetch(BASE + '/classes/ClasseIntrusa', { headers: H });
+  check('classe criada por fora fica bloqueada', r.status !== 200, await r.text());
+  res = await fn('painel-post-get', { id: 'zzzzzzzzzz' }, admin);
+  check('erro interno não vaza mensagem do Parse', !res.success && !/Object not found/i.test(res.error) && /não encontrado/.test(res.error), res);
+
   // ---------- Sem login ----------
   for (const name of ['painel-post-list', 'painel-post-save', 'painel-media-upload', 'painel-team-create', 'painel-category-save']) {
     res = await fn(name, { title: 'x' });

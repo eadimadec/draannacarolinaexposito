@@ -12,11 +12,11 @@ const { MongoMemoryServer } = require('mongodb-memory-server');
     masterKey: 'test-master',
     javascriptKey: 'test-js',
     serverURL: 'http://localhost:1338/parse',
-    masterKeyIps: ['0.0.0.0/0', '::/0'],
+    masterKeyIps: ['127.0.0.1', '::1'],
     logLevel: 'error',
   });
   await server.start();
   const app = express();
   app.use('/parse', server.app);
-  app.listen(1338, () => console.log('PARSE_READY'));
+  app.listen(1338, '127.0.0.1', () => console.log('PARSE_READY'));
 })().catch((e) => { console.error('BOOT_FAIL', e); process.exit(1); });

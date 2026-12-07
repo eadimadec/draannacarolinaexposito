@@ -57,7 +57,9 @@ Parse.Cloud.job('blog-create-admin', async (request) => {
 // Cloud Code > Jobs > Schedule a job (uma vez por dia basta).
 Parse.Cloud.job('blog-daily', async () => {
   const removed = await loginThrottle.purgeOld();
-  return 'Tentativas de login antigas removidas: ' + removed;
+  // Fecha de novo tudo, inclusive classes criadas por fora desde ontem.
+  const locked = await schema.lockAllClasses();
+  return 'Tentativas de login antigas removidas: ' + removed + '. Classes conferidas: ' + locked.length + '.';
 });
 
 // Carga inicial: categorias e alguns rascunhos (ver seed/conteudo-inicial.js).

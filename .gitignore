@@ -23,3 +23,6 @@ npm-debug.log*
 # Sistema
 .DS_Store
 Thumbs.db
+
+# Relatório de auditoria de segurança (mapa para atacantes; não publicar)
+SECURITY_AUDIT.md

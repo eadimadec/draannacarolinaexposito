@@ -54,7 +54,26 @@ async function lockAllClasses(report) {
   // O site não usa notificações push: ninguém precisa gravar instalações.
   log('Bloqueando instalações (_Installation)...');
   await lockClass('_Installation');
-  return LOCKED_CLASSES.concat('_User', '_Role', '_Installation');
+  const extras = await lockUnknownClasses(log);
+  return LOCKED_CLASSES.concat('_User', '_Role', '_Installation', extras);
+}
+
+// Classes do sistema que o próprio Parse protege (sessões, jobs, config...).
+const SYSTEM_CLASSES = ['_Session', '_PushStatus', '_JobStatus', '_JobSchedule', '_Audience', '_Hooks',
+  '_GlobalConfig', '_GraphQLConfig', '_Idempotency', '_SCHEMA', '_Join'];
+
+// Qualquer outra classe que exista no banco (ex.: a B4aVehicle de exemplo da
+// Back4App, ou uma criada por alguém pela API) também é fechada: o blog não
+// usa nada fora da lista acima.
+async function lockUnknownClasses(log) {
+  const known = new Set(LOCKED_CLASSES.concat('_User', '_Role', '_Installation', SYSTEM_CLASSES));
+  const all = await Parse.Schema.all();
+  const extras = all.map((c) => c.className).filter((name) => !known.has(name) && !name.startsWith('_'));
+  for (const name of extras) {
+    log('Bloqueando classe extra ' + name + '...');
+    await lockClass(name);
+  }
+  return extras;
 }
 
 // Classes novas nascem com permissão pública no Parse. Antes do primeiro uso
