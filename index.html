@@ -41,13 +41,6 @@
           "addressLocality": "São Luís",
           "postalCode": "65075-450",
           "addressCountry": "BR"
-        },
-        {
-          "@type": "PostalAddress",
-          "streetAddress": "Avenida Colares Moreira, 27, Prédio Comercial Oriente Office, São Francisco",
-          "addressLocality": "São Luís",
-          "postalCode": "65075-441",
-          "addressCountry": "BR"
         }
       ],
       "telephone": "+55 98 8475-3762",
@@ -62,6 +55,7 @@
         <symbol id="i-video" viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M16 10.5l5-3v9l-5-3z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></symbol>
         <symbol id="i-phone" viewBox="0 0 24 24"><path d="M6.6 3.5h3l1.5 4-2 1.3a11 11 0 0 0 6.1 6.1l1.3-2 4 1.5v3a2 2 0 0 1-2.2 2A17 17 0 0 1 4.6 5.7a2 2 0 0 1 2-2.2z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></symbol>
         <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+        <symbol id="i-doc" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M14 3v5h5M9 13h6M9 17h4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
         <symbol id="i-chev" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     </svg>
 
@@ -94,8 +88,13 @@
         <section class="hero" id="topo" aria-labelledby="hero-title">
             <div class="wrap hero-grid">
                 <div class="hero-copy">
-                    <h1 class="hero-title" id="hero-title">Pediatra e geneticista em São Luís</h1>
-                    <p class="hero-lead" data-load="4">Acompanhamos a saúde da criança desde o nascimento e investigamos, em crianças e adultos, condições de origem genética. Atendemos presencialmente e por teleconsulta.</p>
+                    <h1 class="hero-title" id="hero-title"><span class="hl hl-gen">Medicina Genética</span> <span class="hl hl-ped">Pediatria</span></h1>
+                    <p class="hero-tagline" data-load="4">Médica dedicada à medicina de precisão <br class="br-wide">com o compromisso de acolher, compreender e cuidar.</p>
+                    <div class="hero-areas" data-load="4">
+                        <p class="hero-area hero-area-gen"><strong>Genética Médica:</strong> Investigação, diagnóstico e acompanhamento de condições genéticas em crianças e adultos, interpretação de exames genéticos e aconselhamento de pacientes e famílias.</p>
+                        <p class="hero-area hero-area-ped"><strong>Pediatria:</strong> Cuidado integral da saúde da criança e do adolescente, com ênfase na prevenção, no crescimento, no desenvolvimento e no diagnóstico e tratamento de doenças.</p>
+                    </div>
+                    <p class="hero-where" data-load="5"><svg class="ico" aria-hidden="true"><use href="#i-pin"/></svg><span>Atendimento <strong>presencial em São Luís e por telemedicina para todo o Brasil.</strong></span></p>
                     <div class="hero-actions" data-load="5">
                         <a href="https://wa.me/559884753762" class="btn btn-light js-wa" data-cta="hero" data-msg="Olá! Gostaria de agendar uma consulta com a Dra. Anna Carolina." target="_blank" rel="noopener">
                             <svg class="ico" aria-hidden="true"><use href="#i-wa"/></svg>Agendar consulta
@@ -110,41 +109,8 @@
                 </div>
 
                 <div class="hero-art">
-                    <!-- Heredograma: três gerações de uma família, com a criança (probando) indicada pela seta -->
-                    <svg class="pedigree" viewBox="0 0 600 550" aria-hidden="true" focusable="false">
-                        <g class="gen-labels">
-                            <text x="4" y="45">I</text>
-                            <text x="4" y="265">II</text>
-                            <text x="4" y="495">III</text>
-                        </g>
-                        <g class="ped-g g0">
-                            <path class="ln" pathLength="1" d="M245 40 H355"/>
-                            <path class="ln" pathLength="1" d="M300 40 V200"/>
-                            <rect class="nd" x="215" y="25" width="30" height="30"/>
-                            <circle class="nd" cx="370" cy="40" r="15"/>
-                        </g>
-                        <g class="ped-g g1">
-                            <path class="ln" pathLength="1" d="M130 200 H575"/>
-                            <path class="ln" pathLength="1" d="M130 200 V245"/>
-                            <path class="ln" pathLength="1" d="M525 200 V245"/>
-                            <path class="ln" pathLength="1" d="M575 200 V245"/>
-                            <path class="ln" pathLength="1" d="M65 260 H115"/>
-                            <rect class="nd" x="35" y="245" width="30" height="30"/>
-                            <circle class="nd" cx="130" cy="260" r="15"/>
-                            <circle class="nd" cx="525" cy="260" r="15"/>
-                            <rect class="nd" x="560" y="245" width="30" height="30"/>
-                        </g>
-                        <g class="ped-g g2">
-                            <path class="ln" pathLength="1" d="M90 260 V420"/>
-                            <path class="ln" pathLength="1" d="M50 420 H140"/>
-                            <path class="ln" pathLength="1" d="M50 420 V475"/>
-                            <path class="ln" pathLength="1" d="M140 420 V475"/>
-                            <rect class="nd" x="35" y="475" width="30" height="30"/>
-                            <circle class="nd proband" cx="140" cy="490" r="15"/>
-                            <circle class="proband-ring" cx="140" cy="490" r="15"/>
-                            <path class="arrow" d="M92 540 L122 509 M110 510 H123 V523"/>
-                        </g>
-                    </svg>
+                    <span class="hero-frame hero-frame-a" aria-hidden="true"></span>
+                    <span class="hero-frame hero-frame-b" aria-hidden="true"></span>
                     <figure class="hero-photo" data-load="photo">
                         <img src="images/perfil.jpg" alt="Retrato da Dra. Anna Carolina de jaleco branco no consultório" width="530" height="530" fetchpriority="high">
                     </figure>
@@ -153,7 +119,7 @@
         </section>
 
         <!-- ESPECIALIDADES -->
-        <section class="section s-white" id="especialidades" aria-labelledby="esp-title">
+        <section class="section s-paper" id="especialidades" aria-labelledby="esp-title">
             <div class="wrap">
                 <div class="section-head">
                     <h2 id="esp-title">Duas especialidades, com o mesmo cuidado</h2>
@@ -209,10 +175,46 @@
         </section>
 
         <!-- SOBRE -->
-        <section class="section s-mist" id="sobre" aria-labelledby="sobre-title">
+        <section class="section s-sage" id="genetica" aria-labelledby="genetica-title">
+            <div class="wrap gfocus">
+                <div class="gfocus-main">
+                    <p class="eyebrow-gold">Genética clínica baseada em evidência</p>
+                    <h2 id="genetica-title">Genética médica com foco no paciente e na família</h2>
+                    <p class="gfocus-lead">Indicação assertiva de testes, interpretação clínica criteriosa e aconselhamento embasado em evidências. Atendimento humanizado, confidencial e ético, para encurtar a jornada diagnóstica de pacientes que, em média, passam por 5 a 10 especialistas antes de chegar ao geneticista.</p>
+                    <ul class="gfocus-list">
+                        <li>Avaliação clínica detalhada e história familiar estruturada</li>
+                        <li>Indicação precisa de exames quando pertinentes</li>
+                        <li>Interpretação e aplicação prática dos resultados</li>
+                        <li>Plano de seguimento e aconselhamento genético</li>
+                    </ul>
+                    <div class="gfocus-actions">
+                        <a href="https://wa.me/559884753762" class="btn btn-wa js-wa" data-cta="genetica" data-msg="Olá! Gostaria de agendar uma consulta de genética com a Dra. Anna Carolina." target="_blank" rel="noopener">
+                            <svg class="ico" aria-hidden="true"><use href="#i-wa"/></svg>Agendar pelo WhatsApp
+                        </a>
+                        <a href="#duvidas" class="btn btn-outline">Tirar dúvidas primeiro</a>
+                    </div>
+                    <p class="gfocus-note">A atuação clínica é voltada à <strong>indicação, interpretação e aplicação</strong> dos testes genéticos no cuidado ao paciente. A coleta e a análise laboratorial dos exames são realizadas por laboratórios parceiros, em qualquer cidade do Brasil.</p>
+                </div>
+                <aside class="gq" aria-labelledby="gq-title">
+                    <h3 id="gq-title">Quando buscar um geneticista?</h3>
+                    <ul class="gq-list">
+                            <li><span class="gq-mark" aria-hidden="true">H</span>Histórico familiar de doenças sem explicação</li>
+                            <li><span class="gq-mark" aria-hidden="true">D</span>Atrasos de desenvolvimento em crianças</li>
+                            <li><span class="gq-mark" aria-hidden="true">S</span>Sintomas multissistêmicos sem diagnóstico</li>
+                            <li><span class="gq-mark" aria-hidden="true">A</span>Acompanhamento de diagnóstico genético</li>
+                            <li><span class="gq-mark" aria-hidden="true">T</span>Acesso a terapias específicas (ERT, ASO, gene)</li>
+                            <li><span class="gq-mark" aria-hidden="true">R</span>Planejamento reprodutivo com histórico familiar</li>
+                            <li><span class="gq-mark" aria-hidden="true">C</span>Câncer hereditário e síndromes tumorais</li>
+                            <li><span class="gq-mark" aria-hidden="true">N</span>Neurogenética, ataxias, distrofias</li>
+                    </ul>
+                </aside>
+            </div>
+        </section>
+
+        <section class="section s-pearl" id="sobre" aria-labelledby="sobre-title">
             <div class="wrap">
                 <figure class="about-banner">
-                    <img src="images/banner.jpg" alt="Dra. Anna Carolina Expósito sorrindo, sentada em seu consultório" width="1280" height="366">
+                    <img src="images/banner.jpg" alt="Dra. Anna Carolina Expósito sorrindo, de jaleco, em seu consultório" width="1600" height="533">
                 </figure>
                 <div class="about">
                     <div>
@@ -237,61 +239,50 @@
             <div class="wrap">
                 <div class="section-head">
                     <h2 id="consulta-title">Como funciona a consulta</h2>
-                    <p>Vale para pediatria e para genética: do primeiro contato ao plano de cuidado.</p>
+                    <p>Entenda, de forma simples, as etapas do seu atendimento.</p>
                 </div>
-                <div class="steps-wrap">
-                    <ol class="steps">
-                        <li>
-                            <h3>Contato</h3>
-                            <p>Você escolhe pelo WhatsApp a especialidade, o local ou a teleconsulta e o horário.</p>
-                        </li>
-                        <li>
-                            <h3>Preparação</h3>
-                            <p>Separe exames, laudos e relatórios anteriores. Na teleconsulta, enviamos o link por SMS e e-mail.</p>
-                        </li>
-                        <li>
-                            <h3>Avaliação</h3>
-                            <p>História clínica, histórico familiar e exame físico detalhado, com tempo para perguntas.</p>
-                        </li>
-                        <li>
-                            <h3>Plano</h3>
-                            <p>Você sai com orientações claras e, quando indicado, com exames complementares e data de retorno.</p>
-                        </li>
-                    </ol>
-                </div>
+                <ol class="steps">
+                    <li>
+                        <svg class="step-ico" aria-hidden="true"><use href="#i-wa"/></svg>
+                        <h3>1. Contato</h3>
+                        <p>Você envia uma mensagem com breve descrição do caso. A secretária retorna em até 24 horas com orientações sobre agendamento e valores.</p>
+                    </li>
+                    <li>
+                        <svg class="step-ico" aria-hidden="true"><use href="#i-doc"/></svg>
+                        <h3>2. Preparação</h3>
+                        <p>Caso tenha, separe exames, laudos e relatórios anteriores para apresentar na consulta. Se não tiver, não tem problema.</p>
+                    </li>
+                    <li>
+                        <svg class="step-ico" aria-hidden="true"><use href="#i-video"/></svg>
+                        <h3>3. Consulta</h3>
+                        <p>Presencial ou por videochamada. Consulta aprofundada no consultório em São Luís ou por teleconsulta. Duração média de 60 minutos.</p>
+                    </li>
+                </ol>
                 <div class="steps-cta">
                     <a href="https://wa.me/559884753762" class="btn btn-light js-wa" data-cta="consulta" data-msg="Olá! Gostaria de agendar uma consulta com a Dra. Anna Carolina." target="_blank" rel="noopener">
                         <svg class="ico" aria-hidden="true"><use href="#i-wa"/></svg>Agendar pelo WhatsApp
                     </a>
-                    <a href="tel:+559884753762" class="steps-phone">ou ligue (98) 8475-3762</a>
+                    <a href="tel:+559884753762" class="steps-phone">ou ligue <strong>(98) 8475-3762</strong></a>
                 </div>
             </div>
         </section>
 
         <!-- LOCAIS -->
-        <section class="section s-white" id="locais" aria-labelledby="locais-title">
+        <section class="section s-paper" id="locais" aria-labelledby="locais-title">
             <div class="wrap">
                 <div class="section-head">
                     <h2 id="locais-title">Onde atendemos</h2>
-                    <p>Atendemos em dois consultórios em São Luís e por teleconsulta, para qualquer cidade.</p>
+                    <p>Atendemos presencialmente na Clínica Casa Carinho, em São Luís, e por teleconsulta, para qualquer cidade.</p>
                 </div>
                 <div class="places">
                     <article class="place">
-                        <h3>Casa Carinho</h3>
+                        <h3>Clínica Casa Carinho</h3>
+                        <p class="place-tag">Cuidado materno-infantil</p>
                         <address>Rua Anturius, 3, quadra 09, próximo ao Big Joe<br>São Luís, MA, 65075-450</address>
                         <p class="place-note">Aceitamos PIX, débito ou crédito.</p>
                         <div class="place-actions">
-                            <a href="https://wa.me/559884753762" class="btn btn-primary btn-sm js-wa" data-cta="local-casa-carinho" data-msg="Olá! Gostaria de agendar uma consulta com a Dra. Anna Carolina no consultório Casa Carinho." target="_blank" rel="noopener">Agendar aqui</a>
-                            <a class="text-link" href="https://www.google.com/maps/search/?api=1&query=Rua+Anturius+3+S%C3%A3o+Lu%C3%ADs+MA+65075-450" target="_blank" rel="noopener">Ver no mapa</a>
-                        </div>
-                    </article>
-                    <article class="place">
-                        <h3>Clínica Pediátrica Mil Dias</h3>
-                        <address>Av. Colares Moreira, 27, Oriente Office, São Francisco<br>São Luís, MA, 65075-441</address>
-                        <p class="place-note">Horários conforme disponibilidade da agenda.</p>
-                        <div class="place-actions">
-                            <a href="https://wa.me/559884753762" class="btn btn-primary btn-sm js-wa" data-cta="local-mil-dias" data-msg="Olá! Gostaria de agendar uma consulta com a Dra. Anna Carolina na Clínica Pediátrica Mil Dias." target="_blank" rel="noopener">Agendar aqui</a>
-                            <a class="text-link" href="https://www.google.com/maps/search/?api=1&query=Avenida+Colares+Moreira+27+S%C3%A3o+Lu%C3%ADs+MA+65075-441" target="_blank" rel="noopener">Ver no mapa</a>
+                            <a href="https://wa.me/559884753762" class="btn btn-primary btn-sm js-wa" data-cta="local-casa-carinho" data-msg="Olá! Gostaria de agendar uma consulta com a Dra. Anna Carolina na Clínica Casa Carinho." target="_blank" rel="noopener">Agendar aqui</a>
+                            <a class="text-link" href="https://maps.app.goo.gl/STfMbCZtkpHhm9hKA" target="_blank" rel="noopener">Ver no mapa</a>
                         </div>
                     </article>
                     <article class="place">
@@ -306,7 +297,7 @@
 
                 <div class="gallery">
                     <div class="gallery-track" tabindex="0" role="region" aria-label="Fotos do consultório e do atendimento. Use as setas para navegar.">
-                        <figure><img src="images/carrousel_5.jpg" alt="Fachada da Clínica Pediátrica Mil Dias" loading="lazy" width="1280" height="720" draggable="false"><figcaption>Clínica Pediátrica Mil Dias</figcaption></figure>
+                        <figure><img src="images/casa-carinho.jpg" alt="Fachada da Clínica Casa Carinho, cuidado materno-infantil, em São Luís" loading="lazy" width="722" height="900" draggable="false"><figcaption>Clínica Casa Carinho</figcaption></figure>
                         <figure><img src="images/carrousel_2.jpg" alt="Dra. Anna Carolina sentada à mesa do consultório" loading="lazy" width="530" height="352" draggable="false"><figcaption>No consultório</figcaption></figure>
                         <figure><img src="images/carrousel_3.jpg" alt="Dra. Anna Carolina em sala de atendimento infantil, segurando instrumentos de exame" loading="lazy" width="530" height="352" draggable="false"><figcaption>Atendimento pediátrico</figcaption></figure>
                         <figure><img src="images/carrousel_4.jpg" alt="Dra. Anna Carolina mostrando o estetoscópio em sala infantil" loading="lazy" width="530" height="352" draggable="false"><figcaption>Sala de atendimento infantil</figcaption></figure>
@@ -344,6 +335,7 @@
                                 <tr><th scope="row">Primeira consulta de pediatria</th><td>R$&nbsp;700</td></tr>
                                 <tr><th scope="row">Puericultura (acompanhamento de rotina)</th><td>R$&nbsp;700</td></tr>
                                 <tr><th scope="row">Criança com síndrome de Down</th><td>R$&nbsp;1.000</td></tr>
+                                <tr><th scope="row">Teleconsulta de pediatria</th><td>R$&nbsp;600</td></tr>
                             </tbody>
                         </table>
                     </div>
@@ -353,7 +345,7 @@
                             <tbody>
                                 <tr><th scope="row">Consulta particular</th><td>R$&nbsp;1.000</td></tr>
                                 <tr><th scope="row">Doenças metabólicas hereditárias</th><td>R$&nbsp;1.000</td></tr>
-                                <tr><th scope="row">Teleconsulta</th><td>R$&nbsp;600</td></tr>
+                                <tr><th scope="row">Teleconsulta de genética</th><td>R$&nbsp;800</td></tr>
                             </tbody>
                         </table>
                     </div>
@@ -362,7 +354,7 @@
         </section>
 
         <!-- TRAJETÓRIA -->
-        <section class="section s-white" id="trajetoria" aria-labelledby="trajetoria-title">
+        <section class="section s-paper" id="trajetoria" aria-labelledby="trajetoria-title">
             <div class="wrap">
                 <div class="section-head">
                     <h2 id="trajetoria-title">Formação e experiência</h2>
@@ -393,7 +385,7 @@
         </section>
 
         <!-- DÚVIDAS -->
-        <section class="section s-mist" id="duvidas" aria-labelledby="duvidas-title">
+        <section class="section s-sage" id="duvidas" aria-labelledby="duvidas-title">
             <div class="wrap faq">
                 <div class="faq-side">
                     <h2 id="duvidas-title">Dúvidas frequentes</h2>
@@ -432,7 +424,7 @@
         </section>
 
         <!-- DO BLOG (aparece quando houver publicações) -->
-        <section class="section s-white" id="blog" aria-labelledby="home-blog-title" data-home-blog hidden>
+        <section class="section s-pearl" id="blog" aria-labelledby="home-blog-title" data-home-blog hidden>
             <div class="wrap">
                 <div class="home-blog-head">
                     <div class="section-head">
@@ -475,8 +467,8 @@
                 <p>Pediatra e geneticista<br>CRM-MA 6045, RQE 2298 e RQE 7453</p>
             </div>
             <div>
-                <p class="footer-title">Consultórios</p>
-                <p>Casa Carinho, Rua Anturius, 3<br>Clínica Mil Dias, Av. Colares Moreira, 27<br>São Luís, MA</p>
+                <p class="footer-title">Consultório</p>
+                <p>Clínica Casa Carinho<br>Rua Anturius, 3, quadra 09<br>São Luís, MA</p>
             </div>
             <div>
                 <p class="footer-title">Navegação</p>

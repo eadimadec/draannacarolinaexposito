@@ -193,20 +193,32 @@
 
 /* ---------- Post ---------- */
 
-.post-head { background: var(--deep); color: var(--on-deep); padding-block: clamp(2.25rem, 5vw, 4rem) clamp(2.5rem, 5vw, 3.5rem); }
-.post-head-inner { max-width: calc(780px + var(--gutter) * 2); }
+.post-head { background: var(--deep); color: var(--on-deep); padding-block: clamp(1.5rem, 3vw, 2.25rem) clamp(2.25rem, 4vw, 3rem); }
+/* O cabeçalho usa a mesma largura da capa, alinhado à borda dela. */
+.post-head-inner .post-title { max-width: 46ch; }
 .blog-crumbs a[data-crumb-cat] { color: var(--amber); }
 .post-title {
     color: var(--white);
-    font-size: clamp(2.1rem, 4.6vw, 3.3rem);
-    line-height: 1.06;
-    letter-spacing: -0.03em;
+    margin-top: .5rem;
+    font-size: clamp(1.7rem, 3vw, 2.45rem);
+    line-height: 1.15;
+    letter-spacing: -0.025em;
+    text-wrap: balance;
 }
 .sk-line { display: block; height: .9em; border-radius: 8px; margin-bottom: .2em; opacity: .25; }
 .sk-line.short { width: 60%; }
-.post-lead { margin-top: 1.1rem; font-size: 1.2rem; line-height: 1.55; max-width: 60ch; }
-.post-lead:empty { display: none; }
-.post-meta { display: flex; flex-wrap: wrap; gap: .35rem 1.25rem; margin-top: 1.5rem; font-size: .92rem; }
+.post-lead {
+    margin-top: .85rem;
+    font-size: 1.06rem;
+    line-height: 1.55;
+    max-width: 62ch;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+.post-lead:empty, .post-lead[hidden] { display: none; }
+.post-meta { display: flex; flex-wrap: wrap; gap: .35rem 1.25rem; margin-top: 1rem; font-size: .88rem; }
 .post-meta:empty { display: none; }
 .post-meta strong { color: var(--white); font-weight: 600; }
 
@@ -214,7 +226,7 @@
 .post-cover img {
     width: 100%;
     aspect-ratio: 16 / 9;
-    max-height: 460px;
+    max-height: 340px;
     object-fit: cover;
     border-radius: var(--r-lg);
     box-shadow: 0 30px 60px -40px rgba(8, 36, 39, .6);
@@ -394,9 +406,9 @@
     .post-card-body, .post-card.is-featured .post-card-body { padding: .75rem .9rem; gap: .2rem; justify-content: center; }
     .post-card-title, .post-card.is-featured .post-card-title { font-size: 1rem; }
     .post-card-excerpt { display: none; }
-    .post-lead { font-size: 1.06rem; }
+    .post-lead { font-size: 1rem; }
     .post-cover { padding-inline: 0; margin-top: 0; }
-    .post-cover img { border-radius: 0; max-height: 320px; }
+    .post-cover img { border-radius: 0; max-height: 240px; }
     .post-cover figcaption { padding-inline: var(--gutter); }
     .prose { font-size: 1.06rem; line-height: 1.7; }
     .prose blockquote { font-size: 1.15rem; }

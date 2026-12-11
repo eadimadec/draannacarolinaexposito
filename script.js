@@ -24,8 +24,9 @@
         const header = document.querySelector(".header");
         const floating = document.querySelector(".floating-whatsapp");
         const mobileBar = document.querySelector(".mobile-bar");
-        const hero = document.querySelector(".hero");
-        const finalCta = document.querySelector("#agendar");
+        // Botão do WhatsApp (e a barra fixa no celular) sempre visíveis.
+        floating?.classList.add("show");
+        mobileBar?.classList.add("show");
 
         const progress = document.createElement("span");
         progress.className = "scroll-progress";
@@ -44,11 +45,6 @@
                 header?.classList.toggle("tucked", y > lastY && y > 480);
                 lastY = y;
             }
-            const pastHero = hero ? y > hero.offsetTop + hero.offsetHeight * 0.6 : y > 400;
-            const atFinal = finalCta ? finalCta.getBoundingClientRect().top < window.innerHeight * 0.75 : false;
-            const show = pastHero && !atFinal;
-            floating?.classList.toggle("show", show);
-            mobileBar?.classList.toggle("show", show);
             ticking = false;
         };
         window.addEventListener("scroll", () => {
@@ -190,6 +186,29 @@
         const splitWords = (h) => {
             const text = h.textContent.trim().replace(/\s+/g, " ");
             h.setAttribute("aria-label", text);
+            // Título em linhas (<span class="hl">): anima as palavras dentro
+            // de cada linha, mantendo a linha (e a cor dela).
+            const lines = [...h.children].filter((c) => c.classList.contains("hl"));
+            if (lines.length) {
+                let n = 0;
+                lines.forEach((line) => {
+                    const words = line.textContent.trim().split(/\s+/);
+                    line.textContent = "";
+                    line.setAttribute("aria-hidden", "true");
+                    words.forEach((w, k) => {
+                        if (k) line.appendChild(document.createTextNode(" "));
+                        const outer = document.createElement("span");
+                        outer.className = "w";
+                        const inner = document.createElement("span");
+                        inner.style.setProperty("--i", n++);
+                        inner.textContent = w;
+                        outer.appendChild(inner);
+                        line.appendChild(outer);
+                    });
+                });
+                h.classList.add("split");
+                return;
+            }
             h.textContent = "";
             text.split(" ").forEach((w, i) => {
                 if (i) h.appendChild(document.createTextNode(" "));
@@ -217,7 +236,7 @@
         // blocos que sobem ao entrar na tela
         const RISE = [
             ".section-head p", ".section-head .btn",
-            ".spec", ".about-lead", ".about-text > p", ".about-actions",
+            ".spec", ".gfocus-lead", ".gfocus-list", ".gfocus-actions", ".gfocus-note", ".gq", ".about-lead", ".about-text > p", ".about-actions",
             ".steps li", ".steps-cta", ".place", ".gallery",
             ".price-card", ".timeline h3", ".timeline-list li",
             ".faq-side p", ".faq-side .btn", ".faq-list",

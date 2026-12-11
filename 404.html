@@ -5,35 +5,67 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex">
     <meta name="description" content="A página solicitada não foi encontrada.">
-    <meta name="theme-color" content="#12302C">
-    <title>Página não encontrada | Dra. Anna Carolina</title>
+    <meta name="theme-color" content="#0D3438">
+    <title>Página não encontrada | Dra. Anna Carolina Expósito</title>
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; connect-src 'self' https://parseapi.back4app.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com; img-src 'self' data: https:; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; object-src 'none'; base-uri 'self'; form-action 'self'">
     <meta name="referrer" content="strict-origin-when-cross-origin">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=Newsreader:opsz,wght@6..72,300;6..72,400&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@400;500;600&family=Red+Hat+Text:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
     <link rel="stylesheet" href="/assets/css/404.css">
 </head>
 <body>
-    <header>
+    <svg class="svg-sprite" width="0" height="0" aria-hidden="true" focusable="false">
+        <symbol id="i-wa" viewBox="0 0 32 32"><path fill="currentColor" d="M16.01 3.2c-7.05 0-12.78 5.7-12.78 12.72 0 2.24.59 4.43 1.72 6.36L3.1 29l6.9-1.8a12.83 12.83 0 0 0 6.01 1.5c7.05 0 12.79-5.7 12.79-12.72S23.06 3.2 16.01 3.2Zm0 23.35c-1.94 0-3.83-.52-5.5-1.51l-.39-.23-4.1 1.07 1.1-3.98-.26-.41a10.52 10.52 0 0 1-1.61-5.57c0-5.84 4.83-10.6 10.76-10.6 5.94 0 10.77 4.76 10.77 10.6 0 5.84-4.83 10.63-10.77 10.63Zm5.9-7.96c-.32-.16-1.9-.93-2.2-1.04-.3-.1-.52-.16-.74.16-.22.32-.85 1.04-1.04 1.26-.19.21-.38.24-.7.08-.32-.16-1.36-.5-2.6-1.6-.96-.85-1.6-1.9-1.79-2.22-.19-.32-.02-.49.14-.65.14-.14.32-.37.48-.56.16-.19.21-.32.32-.54.1-.21.05-.4-.03-.56-.08-.16-.74-1.78-1.01-2.43-.27-.64-.54-.55-.74-.56h-.63c-.21 0-.56.08-.85.4-.29.32-1.12 1.09-1.12 2.67 0 1.57 1.15 3.09 1.31 3.3.16.21 2.26 3.44 5.48 4.82.77.33 1.36.53 1.83.68.77.24 1.47.21 2.02.13.62-.09 1.9-.77 2.17-1.52.27-.75.27-1.39.19-1.52-.08-.13-.29-.21-.61-.37Z"/></symbol>
+    </svg>
+
+    <header class="top">
         <div class="wrap">
-            <a class="logo js-home-link" href="/" aria-label="Voltar à página inicial">
-                <span class="logo-name">Dra. Anna Carolina Expósito</span>
+            <a class="logo js-home-link" href="/" aria-label="Dra. Anna Carolina Expósito, voltar ao início">
+                <span class="logo-name" translate="no">Dra. Anna Carolina Expósito</span>
                 <span class="logo-role">Pediatria e genética médica</span>
             </a>
         </div>
     </header>
 
-    <main>
-        <section class="wrap" aria-labelledby="error-title">
-            <div class="karyo" aria-hidden="true"><span class="p"></span><span class="cen"></span><span class="q1"></span><span class="gap"></span><span class="q2"></span></div>
-            <h1 id="error-title">Esta página não foi encontrada</h1>
-            <p>O endereço pode ter mudado ou sido digitado com algum erro. Volte ao início para ver as informações de atendimento e agendamento.</p>
-            <a class="btn js-home-link" href="/">Voltar ao início</a>
-        </section>
+    <main class="lost">
+        <div class="wrap lost-grid">
+            <div class="lost-text">
+                <!-- Cromossomo com um trecho faltando: a página que não está aqui -->
+                <div class="chromo" aria-hidden="true">
+                    <span class="arm arm-p"></span>
+                    <span class="centro"></span>
+                    <span class="arm arm-q1"></span>
+                    <span class="missing"></span>
+                    <span class="arm arm-q2"></span>
+                </div>
+                <p class="lost-code">Erro 404</p>
+                <h1>Esta página não foi encontrada</h1>
+                <p class="lost-lead">O endereço pode ter mudado ou sido digitado com algum erro. As informações de atendimento e agendamento continuam na página inicial.</p>
+                <div class="lost-actions">
+                    <a class="btn btn-light js-home-link" href="/">Voltar ao início</a>
+                    <a class="btn btn-ghost" href="https://wa.me/559884753762?text=Ol%C3%A1!%20Gostaria%20de%20agendar%20uma%20consulta%20com%20a%20Dra.%20Anna%20Carolina." target="_blank" rel="noopener">
+                        <svg class="ico" aria-hidden="true"><use href="#i-wa"/></svg>Agendar pelo WhatsApp
+                    </a>
+                </div>
+            </div>
+
+            <nav class="lost-nav" aria-labelledby="lost-nav-title">
+                <p class="lost-nav-title" id="lost-nav-title">Talvez você procure</p>
+                <ul>
+                    <li><a class="js-home-link" data-hash="#especialidades" href="/#especialidades">Especialidades</a></li>
+                    <li><a class="js-home-link" data-hash="#consulta" href="/#consulta">Como funciona a consulta</a></li>
+                    <li><a class="js-home-link" data-hash="#locais" href="/#locais">Onde atendemos</a></li>
+                    <li><a class="js-home-link" data-hash="#valores" href="/#valores">Valores</a></li>
+                    <li><a class="js-home-link" data-hash="#duvidas" href="/#duvidas">Dúvidas frequentes</a></li>
+                    <li><a class="js-home-link" data-path="blog/" href="/blog/">Blog</a></li>
+                </ul>
+            </nav>
+        </div>
     </main>
 
-    <footer>
+    <footer class="foot">
         <div class="wrap">&copy; 2026 Dra. Anna Carolina Expósito Nunes</div>
     </footer>
 

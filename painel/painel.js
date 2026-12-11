@@ -28,6 +28,35 @@
 
     /* ================= Utilidades ================= */
 
+    // Ícones da barra do editor (traço, 24×24), montados sem HTML embutido.
+    const ICON_PATHS = {
+        heading: "M5 5v14M15 5v14M5 12h10M19 10l2-1v10",
+        bold: "M7 5h6a3.5 3.5 0 0 1 0 7H7zM7 12h7a3.5 3.5 0 0 1 0 7H7z",
+        italic: "M11 5h7M6 19h7M14 5l-4 14",
+        list: "M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01",
+        olist: "M10 6h10M10 12h10M10 18h10M4 5l1.5-1v5M3.5 13.5a1.5 1.5 0 1 1 2.6 1L3.5 18h3",
+        link: "M10 14a4 4 0 0 0 5.66 0l3-3a4 4 0 0 0-5.66-5.66l-1 1M14 10a4 4 0 0 0-5.66 0l-3 3a4 4 0 0 0 5.66 5.66l1-1",
+        image: "M4 5h16v14H4zM4 16l5-5 4 4 2-2 5 5M15.5 9.5h.01",
+        callout: "M12 4l9 16H3zM12 10v4M12 17h.01",
+        help: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17h.01",
+    };
+    function svgIcon(name) {
+        const NS = "http://www.w3.org/2000/svg";
+        const svg = document.createElementNS(NS, "svg");
+        svg.setAttribute("viewBox", "0 0 24 24");
+        svg.setAttribute("aria-hidden", "true");
+        svg.setAttribute("class", "ico-tool");
+        const path = document.createElementNS(NS, "path");
+        path.setAttribute("d", ICON_PATHS[name] || "");
+        path.setAttribute("fill", "none");
+        path.setAttribute("stroke", "currentColor");
+        path.setAttribute("stroke-width", "1.8");
+        path.setAttribute("stroke-linecap", "round");
+        path.setAttribute("stroke-linejoin", "round");
+        svg.appendChild(path);
+        return svg;
+    }
+
     function h(tag, attrs, ...children) {
         const el = document.createElement(tag);
         Object.entries(attrs || {}).forEach(([k, v]) => {
@@ -448,7 +477,7 @@
         let cover = post.cover;
 
         // ----- Campos -----
-        const title = h("textarea", { class: "title-input", rows: "1", placeholder: "Título da publicação", maxlength: "140", "aria-label": "Título", value: post.title, disabled: readOnly });
+        const title = h("textarea", { class: "title-input", id: "f-title", rows: "1", required: true, placeholder: "Digite o título da publicação", maxlength: "140", value: post.title, disabled: readOnly });
         const slugCode = h("code", { text: post.slug || "…" });
         const slugMsg = h("span", { "aria-live": "polite" });
         const slugInput = h("input", { type: "text", value: post.slug, maxlength: "80", "aria-label": "Endereço da publicação", spellcheck: "false" });
@@ -458,17 +487,18 @@
             readOnly ? null : h("button", { type: "button", class: "link-btn", text: "editar", onclick: () => { slugEdit.hidden = !slugEdit.hidden; if (!slugEdit.hidden) slugInput.focus(); } }));
 
         const body = h("textarea", { id: "post-body", "aria-label": "Texto da publicação", spellcheck: "true", value: post.content, disabled: readOnly,
-            placeholder: "Escreva aqui. Use a barra acima para títulos, listas, links e imagens.\n\nDeixe uma linha em branco entre os parágrafos." });
+            placeholder: "Comece a escrever aqui.\n\nPara um novo parágrafo, deixe uma linha em branco.\nPara formatar, selecione um trecho e use a barra acima." });
         const preview = h("div", { class: "prose" });
         const words = h("span");
         const compose = h("div", { class: "card compose", "data-mode": "write" });
+        let main = null;
 
         const excerpt = h("textarea", { rows: "3", maxlength: "300", value: post.excerpt, disabled: readOnly, id: "f-excerpt" });
         const catSelect = h("select", { id: "f-category", disabled: readOnly },
             h("option", { value: "", text: "Sem categoria" }),
             categories.map((c) => h("option", { value: c.id, text: c.name, selected: post.category && post.category.id === c.id })));
         const tags = h("input", { type: "text", id: "f-tags", value: post.tags.join(", "), placeholder: "ex.: puericultura, vacinas", disabled: readOnly });
-        const coverAlt = h("input", { type: "text", id: "f-cover-alt", maxlength: "200", value: post.coverAlt, placeholder: "Descreva a imagem para quem não enxerga", disabled: readOnly });
+        const coverAlt = h("input", { type: "text", id: "f-cover-alt", maxlength: "200", required: true, value: post.coverAlt, placeholder: "Descreva a imagem para quem não enxerga", disabled: readOnly });
         const seoTitle = h("input", { type: "text", id: "f-seo-title", maxlength: "70", value: post.seoTitle, disabled: readOnly });
         const seoDesc = h("textarea", { rows: "3", id: "f-seo-desc", maxlength: "170", value: post.seoDescription, disabled: readOnly });
         const featured = h("input", { type: "checkbox", checked: post.featured, disabled: readOnly || !can("posts.publish") });
@@ -491,28 +521,83 @@
             headActions);
 
         // ----- Barra de formatação -----
-        const tool = (label, title, action) => h("button", { type: "button", class: "tool", title, "aria-label": title, onclick: action, disabled: readOnly }, label);
-        const previewBtn = h("button", { type: "button", class: "compose-preview-toggle", "aria-pressed": "false", text: "Ver como fica" });
-        const setMode = (mode) => {
+        // Cada botão mostra ícone e nome; a dica traz o atalho de teclado.
+        const tool = (iconName, label, title, action) => h("button", { type: "button", class: "tool", title, "aria-label": title, onclick: action, disabled: readOnly },
+            svgIcon(iconName), h("span", { class: "tool-label", text: label }));
+        const sep = () => h("span", { class: "tool-sep", "aria-hidden": "true" });
+        const MODE_KEY = "painel.editorMode";
+        const wideEnough = () => window.matchMedia("(min-width: 1100px)").matches;
+        const modeBtns = {};
+        const modeSwitch = h("div", { class: "mode-switch", role: "group", "aria-label": "Modo de exibição" },
+            [["write", "Escrever"], ["split", "Lado a lado"], ["preview", "Ver como fica"]].map(([mode, label]) => {
+                modeBtns[mode] = h("button", { type: "button", class: "mode-btn mode-" + mode, "aria-pressed": "false", text: label, onclick: () => setMode(mode, true) });
+                return modeBtns[mode];
+            }));
+        const setMode = (mode, remember) => {
+            if (mode === "split" && !wideEnough()) mode = "write";
             compose.dataset.mode = mode;
-            previewBtn.setAttribute("aria-pressed", String(mode === "preview"));
-            previewBtn.textContent = mode === "preview" ? "Voltar a escrever" : "Ver como fica";
+            main && main.classList.toggle("is-split", mode === "split");
+            Object.entries(modeBtns).forEach(([m, b]) => b.setAttribute("aria-pressed", String(m === mode)));
             $$(".tool", compose).forEach((b) => { b.disabled = readOnly || mode === "preview"; });
-            if (mode === "preview") renderPreview();
+            if (remember) { try { localStorage.setItem(MODE_KEY, mode); } catch (e) { /* ignora */ } }
+            renderPreview();
         };
-        previewBtn.addEventListener("click", () => setMode(compose.dataset.mode === "preview" ? "write" : "preview"));
+        const helpBtn = h("button", { type: "button", class: "tool tool-help", title: "Como formatar o texto", "aria-label": "Como formatar o texto", onclick: () => showFormatHelp() },
+            svgIcon("help"), h("span", { class: "tool-label", text: "Como formatar" }));
         const bar = h("div", { class: "compose-bar", role: "toolbar", "aria-label": "Formatação" },
-            tool("Título", "Título de seção", () => linePrefix("## ")),
-            tool(h("b", { text: "N" }), "Negrito (Ctrl+B)", () => wrap("**", "**", "texto em negrito")),
-            tool(h("i", { text: "I" }), "Itálico (Ctrl+I)", () => wrap("*", "*", "texto em itálico")),
-            tool("Lista", "Lista", () => linePrefix("- ")),
-            tool("Link", "Link", insertLink),
-            tool("Imagem", "Imagem no meio do texto", insertImage),
-            tool("Aviso", "Caixa de aviso em destaque", () => insertBlock("> [!importante]\n> Escreva aqui o aviso em destaque.")),
-            previewBtn);
+            h("div", { class: "compose-tools" },
+                tool("heading", "Subtítulo", "Subtítulo de seção", () => linePrefix("## ")),
+                sep(),
+                tool("bold", "Negrito", "Negrito (Ctrl+B)", () => wrap("**", "**", "texto em negrito")),
+                tool("italic", "Itálico", "Itálico (Ctrl+I)", () => wrap("*", "*", "texto em itálico")),
+                sep(),
+                tool("list", "Lista", "Lista com marcadores", () => linePrefix("- ")),
+                tool("olist", "Numerada", "Lista numerada", () => linePrefix("1. ")),
+                sep(),
+                tool("link", "Link", "Link (Ctrl+K)", insertLink),
+                tool("image", "Imagem", "Imagem no meio do texto", insertImage),
+                tool("callout", "Aviso", "Caixa de aviso em destaque", () => insertBlock("> [!importante]\n> Escreva aqui o aviso em destaque.")),
+                sep(),
+                helpBtn),
+            modeSwitch);
         compose.append(bar,
-            h("div", { class: "compose-body" }, h("div", { class: "compose-write" }, body), h("div", { class: "compose-preview", "aria-label": "Pré-visualização" }, preview)),
-            h("div", { class: "compose-foot" }, words, h("span", { text: "Ctrl+S salva" })));
+            h("div", { class: "compose-body" },
+                h("div", { class: "compose-write" }, body),
+                h("div", { class: "compose-preview", "aria-label": "Como vai aparecer no blog" }, h("p", { class: "compose-preview-label", text: "Como vai aparecer no blog" }), preview)),
+            h("div", { class: "compose-foot" }, words, h("span", { text: "Ctrl+S salva · uma cópia fica guardada neste navegador" })));
+
+        // Rolagem do texto acompanha a pré-visualização no modo lado a lado.
+        body.addEventListener("scroll", () => {
+            if (compose.dataset.mode !== "split") return;
+            const pane = $(".compose-preview", compose);
+            const ratio = body.scrollTop / Math.max(1, body.scrollHeight - body.clientHeight);
+            pane.scrollTop = ratio * (pane.scrollHeight - pane.clientHeight);
+        });
+        window.matchMedia("(min-width: 1100px)").addEventListener("change", () => {
+            if (!document.body.contains(compose)) return;
+            let saved = null; try { saved = localStorage.getItem(MODE_KEY); } catch (e) { /* ignora */ }
+            setMode(saved || (wideEnough() ? "split" : "write"));
+        });
+
+        function showFormatHelp() {
+            const row = (typed, result) => h("tr", null, h("td", null, h("code", { text: typed })), h("td", null, result));
+            openModal({
+                title: "Como formatar o texto",
+                body: h("div", { class: "format-help" },
+                    h("p", { class: "hint", text: "Você pode usar os botões da barra ou digitar os símbolos. Os dois dão o mesmo resultado." }),
+                    h("table", { class: "format-table" },
+                        h("thead", null, h("tr", null, h("th", { text: "Você digita" }), h("th", { text: "Aparece no blog" }))),
+                        h("tbody", null,
+                            row("## Sinais de alerta", h("strong", { class: "fh-heading", text: "Sinais de alerta" })),
+                            row("**importante**", h("strong", { text: "importante" })),
+                            row("*observação*", h("em", { text: "observação" })),
+                            row("- febre\n- tosse", h("ul", null, h("li", { text: "febre" }), h("li", { text: "tosse" }))),
+                            row("1. primeiro\n2. segundo", h("ol", null, h("li", { text: "primeiro" }), h("li", { text: "segundo" }))),
+                            row("[agende aqui](https://...)", h("a", { href: "#", text: "agende aqui", onclick: (e) => e.preventDefault() })),
+                            row("> [!importante]\n> texto do aviso", h("span", { class: "fh-callout", text: "Caixa de aviso em destaque" })))),
+                    h("p", { class: "hint", text: "Para um novo parágrafo, deixe uma linha em branco entre eles. Atalhos: Ctrl+B negrito, Ctrl+I itálico, Ctrl+K link, Ctrl+S salvar." })),
+            });
+        }
 
         // ----- Edição do texto -----
         function replaceSelection(text, selectStart, selectEnd) {
@@ -550,7 +635,7 @@
         async function insertLink() {
             const selected = body.value.slice(body.selectionStart, body.selectionEnd);
             const text = h("input", { type: "text", value: selected, id: "l-text" });
-            const url = h("input", { type: "url", placeholder: "https://", id: "l-url" });
+            const url = h("input", { type: "url", placeholder: "https://", id: "l-url", required: true });
             const ok = await openModal({
                 title: "Inserir link",
                 body: h("div", null,
@@ -577,6 +662,7 @@
         body.addEventListener("keydown", (e) => {
             if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "b") { e.preventDefault(); wrap("**", "**", "texto em negrito"); }
             if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "i") { e.preventDefault(); wrap("*", "*", "texto em itálico"); }
+            if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") { e.preventDefault(); insertLink(); }
             // Enter numa lista continua a lista
             if (e.key === "Enter" && !e.shiftKey) {
                 const v = body.value;
@@ -593,7 +679,7 @@
         });
 
         const renderPreview = () => {
-            if (compose.dataset.mode !== "preview") return;
+            if (compose.dataset.mode === "write") return;
             preview.innerHTML = md.render(body.value);
         };
         const updateWords = () => {
@@ -636,7 +722,7 @@
         function renderCover() {
             if (!cover) {
                 coverBox.replaceChildren(h("button", { type: "button", class: "cover-empty", disabled: readOnly, onclick: chooseCover },
-                    h("strong", { text: "+ Imagem de capa" }),
+                    h("strong", null, svgIcon("image"), "Adicionar imagem de capa ", h("span", { class: "cover-optional", text: "(opcional)" })),
                     h("span", { text: "Horizontal, ideal 1600 × 900 px (16:9). Aparece na lista do blog e quando o link é compartilhado." })));
                 return;
             }
@@ -803,7 +889,7 @@
         [catSelect, featured].forEach((el) => el.addEventListener("change", markDirty));
         title.addEventListener("input", () => {
             title.style.height = "auto";
-            title.style.height = title.scrollHeight + "px";
+            title.style.height = (title.scrollHeight + 2) + "px"; // + borda
             if (!slugTouched) updateSlug(title.value);
         });
         title.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); body.focus(); } });
@@ -876,18 +962,26 @@
                     field("f-seo-desc", "Descrição para o Google", seoDesc, "Vazio, usamos o resumo.", counter(seoDesc, 170))),
                 can("posts.publish") ? field("f-review-note", "Nota de revisão", reviewNote, "Recado para quem escreveu. Não sai no blog.") : null));
 
-        const catRow = h("div", { class: "editor-meta" },
-            h("label", { for: "f-category", text: "Categoria" }), catSelect,
-            can("categories.manage") ? h("a", { class: "hint", href: "#/categorias", text: "gerenciar" }) : null);
+        // Título e categoria na mesma linha, como campos de verdade.
+        const titleRow = h("div", { class: "editor-titlebar" },
+            h("div", { class: "field-box field-title" },
+                h("div", { class: "field-row" }, h("label", { for: "f-title", text: "Título" }), counter(title, 140)),
+                title),
+            h("div", { class: "field-box field-cat" },
+                h("div", { class: "field-row" }, h("label", { for: "f-category", text: "Categoria" }),
+                    can("categories.manage") ? h("a", { class: "field-link", href: "#/categorias", text: "Gerenciar" }) : null),
+                catSelect));
 
-        const main = h("div", { class: "editor" },
+        main = h("div", { class: "editor" },
             restoreBanner,
             post.reviewNote ? h("div", { class: "review-note" }, h("strong", { text: "Nota de revisão: " }), post.reviewNote) : null,
             scheduleNote,
-            coverBox, title, catRow, compose, options);
+            coverBox, titleRow, compose, options);
 
         outlet.replaceChildren(head, main);
-        setMode(compose.dataset.mode);
+        let savedMode = null;
+        try { savedMode = localStorage.getItem(MODE_KEY); } catch (e) { /* ignora */ }
+        setMode(savedMode || (wideEnough() ? "split" : "write"));
         title.dispatchEvent(new Event("input"));
         dirty = false;
         saveState.classList.remove("is-dirty");
@@ -1009,19 +1103,30 @@
         const more = h("div", { class: "pager" });
 
         const tile = (m) => {
-            const alt = h("input", { type: "text", value: m.alt, maxlength: "200", placeholder: "Descrição da imagem", "aria-label": "Descrição da imagem" });
+            const alt = h("input", { type: "text", value: m.alt, maxlength: "200", placeholder: "Descreva a imagem", "aria-label": "Descrição da imagem" });
+            const markEmpty = () => alt.classList.toggle("is-empty", !alt.value.trim());
+            markEmpty();
+            alt.addEventListener("input", markEmpty);
             alt.addEventListener("change", async () => {
                 try { await call("painel-media-update", { id: m.id, alt: alt.value }); m.alt = alt.value; toast("Descrição salva."); } catch (e) { toast(e.message, "error"); }
             });
+            const dimsText = m.width && m.height ? `${m.width}×${m.height}` : "";
+            const copyBtn = h("button", { type: "button", class: "pbtn pbtn-ghost pbtn-sm", text: "Copiar para o texto", onclick: async () => {
+                try {
+                    await navigator.clipboard.writeText(`![${alt.value || "Descreva a imagem"}](${m.url})`);
+                    copyBtn.textContent = "Copiado";
+                    setTimeout(() => { copyBtn.textContent = "Copiar para o texto"; }, 2000);
+                } catch (err) { toast("Não foi possível copiar.", "error"); }
+            } });
             const el = h("div", { class: "card media-item" },
-                h("a", { href: m.url, target: "_blank", rel: "noopener" }, h("img", { src: m.url, alt: "", loading: "lazy" })),
+                h("a", { class: "media-item-thumb", href: m.url, target: "_blank", rel: "noopener", "aria-label": "Abrir imagem em tamanho real" },
+                    h("img", { src: m.url, alt: "", loading: "lazy" }),
+                    dimsText ? h("span", { class: "media-item-dims", text: dimsText }) : null),
                 h("div", { class: "media-item-body" },
                     alt,
-                    h("span", { class: "hint", text: [m.width && m.height ? `${m.width}×${m.height}` : "", fmtSize(m.size), fmtDate(m.createdAt)].filter(Boolean).join(" · ") }),
+                    h("span", { class: "media-item-meta", text: [fmtSize(m.size), fmtDate(m.createdAt)].filter(Boolean).join(" · ") }),
                     h("div", { class: "media-item-actions" },
-                        h("button", { type: "button", class: "pbtn pbtn-ghost pbtn-sm", text: "Copiar para o texto", onclick: async (e) => {
-                            try { await navigator.clipboard.writeText(`![${alt.value || "Descreva a imagem"}](${m.url})`); e.target.textContent = "Copiado"; } catch (err) { toast("Não foi possível copiar.", "error"); }
-                        } }),
+                        copyBtn,
                         can("media.delete") ? h("button", { type: "button", class: "pbtn pbtn-danger pbtn-sm", text: "Excluir", onclick: async () => {
                             if (!(await confirmDialog("Excluir imagem?", "Ela some da biblioteca e de qualquer texto que a use. Isso não pode ser desfeito.", "Excluir", true))) return;
                             try { await call("painel-media-delete", { id: m.id }); el.remove(); toast("Imagem excluída."); } catch (e) { toast(e.message, "error"); }
@@ -1151,8 +1256,8 @@
             }));
         }
 
-        const email = h("input", { type: "email", id: "t-email", maxlength: "254", spellcheck: "false" });
-        const name = h("input", { type: "text", id: "t-name", maxlength: "80" });
+        const email = h("input", { type: "email", id: "t-email", maxlength: "254", required: true, spellcheck: "false" });
+        const name = h("input", { type: "text", id: "t-name", maxlength: "80", required: true });
         const role = h("select", { id: "t-role" }, roleOptions("AUTHOR"));
         const roleHint = h("p", { class: "hint" });
         const updateHint = () => { const r = roles.find((x) => x.key === role.value); roleHint.textContent = r ? r.description : ""; };
@@ -1221,7 +1326,7 @@
     async function pageAccount() {
         const outlet = $("[data-outlet]");
         const s = state.session;
-        const name = h("input", { type: "text", id: "a-name", maxlength: "80", value: s.displayName });
+        const name = h("input", { type: "text", id: "a-name", maxlength: "80", required: true, value: s.displayName });
         const bio = h("textarea", { id: "a-bio", rows: "3", maxlength: "280" });
         const profileSubmit = h("button", { type: "submit", class: "pbtn pbtn-primary", text: "Salvar perfil" });
         const profileForm = h("form", { class: "card card-pad", novalidate: true },
@@ -1242,9 +1347,9 @@
             } catch (err) { toast(err.message, "error"); } finally { busy(profileSubmit, false); }
         });
 
-        const current = h("input", { type: "password", id: "p-current", autocomplete: "current-password", maxlength: "128" });
-        const next = h("input", { type: "password", id: "p-new", autocomplete: "new-password", maxlength: "128" });
-        const confirmPw = h("input", { type: "password", id: "p-confirm", autocomplete: "new-password", maxlength: "128" });
+        const current = h("input", { type: "password", id: "p-current", required: true, autocomplete: "current-password", maxlength: "128" });
+        const next = h("input", { type: "password", id: "p-new", required: true, autocomplete: "new-password", maxlength: "128" });
+        const confirmPw = h("input", { type: "password", id: "p-confirm", required: true, autocomplete: "new-password", maxlength: "128" });
         const pwSubmit = h("button", { type: "submit", class: "pbtn pbtn-primary", text: "Trocar senha" });
         const pwForm = h("form", { class: "card card-pad", novalidate: true },
             h("p", { class: "card-title", text: "Senha" }),

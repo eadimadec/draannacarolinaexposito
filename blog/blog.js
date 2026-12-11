@@ -252,7 +252,18 @@
         }
 
         // Texto (Markdown seguro) e sumário
-        article.querySelector("[data-content]").innerHTML = md.render(post.content);
+        const contentEl = article.querySelector("[data-content]");
+        contentEl.innerHTML = md.render(post.content);
+        // Se o texto começa repetindo o título, não mostra de novo.
+        const norm = (t) => (t || "").replace(/\s+/g, " ").trim().toLowerCase();
+        const first = contentEl.firstElementChild;
+        if (first && norm(first.textContent) === norm(post.title)) first.remove();
+        // O resumo só aparece quando acrescenta algo: se ele é só o começo
+        // do texto (ou repete o título), fica escondido.
+        const lead = article.querySelector("[data-lead]");
+        const leadText = norm(post.excerpt).replace(/(…|\.\.\.)$/, "").trim();
+        const bodyText = norm(contentEl.textContent);
+        if (!leadText || leadText.startsWith(norm(post.title)) || bodyText.includes(leadText.slice(0, 80))) lead.hidden = true;
         const toc = md.outline(post.content).filter((t) => t.level <= 3);
         if (toc.length >= 3) {
             const list = article.querySelector("[data-toc]");
