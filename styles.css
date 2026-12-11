@@ -389,7 +389,7 @@ summary { text-wrap: balance; }
     translate: calc(var(--mx, 0) * 14px) calc(var(--my, 0) * 10px + var(--sy, 0px));
     transition: translate .9s var(--ease-out);
 }
-.hero-photo img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 20%; }
+.hero-photo img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 15%; }
 
 /* ---------- Seções ---------- */
 
