@@ -116,6 +116,8 @@
                 const max = gTrack.scrollWidth - gTrack.clientWidth;
                 const ratio = gTrack.clientWidth / gTrack.scrollWidth;
                 const pos = max > 0 ? gTrack.scrollLeft / max : 0;
+                // Sem nada para rolar, a galeria vira uma fileira simples de fotos
+                gTrack.parentElement.classList.toggle("is-static", max <= 2);
                 if (gBar) {
                     gBar.style.setProperty("--w", `${(ratio * 100).toFixed(1)}%`);
                     gBar.style.setProperty("--x", `${(pos * (1 / ratio - 1) * 100).toFixed(1)}%`);

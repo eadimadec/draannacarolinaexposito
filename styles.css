@@ -292,7 +292,7 @@ summary { text-wrap: balance; }
 }
 .hero-title .hl { display: block; }
 @media (min-width: 641px) { .hero-title .hl { white-space: nowrap; } }
-.hero-title .hl-ped { color: var(--hero-ped); }
+.hero-title .hl-ped { color: var(--hero-gen); }
 .hero-tagline {
     margin-top: 1.35rem;
     font-family: var(--display);
@@ -528,7 +528,6 @@ summary { text-wrap: balance; }
     align-items: center;
     gap: .75rem 1.25rem;
 }
-.spec-meta { font-family: var(--text); font-size: .82rem; color: var(--ink-soft); }
 
 /* ---------- Sobre ---------- */
 
@@ -684,7 +683,6 @@ summary { text-wrap: balance; }
     .place:hover { background: var(--white); transform: translateY(-4px); box-shadow: 0 0 0 1px var(--line), 0 24px 40px -28px rgba(8, 36, 39, .45); }
 }
 .place h3 { font-size: 1.35rem; }
-.place-tag { margin-top: -.45rem; font-size: .95rem; font-weight: 500; color: var(--ped); }
 .place address, .place-addr { font-style: normal; color: var(--ink-soft); }
 .place-note { font-size: .875rem; color: var(--ink-soft); }
 .place-actions {
@@ -756,6 +754,14 @@ summary { text-wrap: balance; }
 .gallery-btn .ico { fill: none; width: 18px; height: 18px; }
 .gallery-btn:hover:not(:disabled) { background: var(--deep); border-color: var(--deep); color: var(--white); }
 .gallery-btn:disabled { opacity: .35; cursor: default; }
+.gallery.is-static .gallery-nav { display: none; }
+.gallery-track img[src*="consultorio"] { object-position: 50% 25%; }
+/* Telas largas: as poucas fotos lado a lado, ocupando a largura toda */
+@media (min-width: 961px) {
+    .gallery-track { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); cursor: auto; }
+    .gallery-track img { width: 100%; height: clamp(320px, 30vw, 400px); object-position: 50% 15%; }
+    .gallery-track img[src*="casa-carinho"] { object-position: 50% 60%; }
+}
 
 /* ---------- Valores ---------- */
 
@@ -768,6 +774,21 @@ summary { text-wrap: balance; }
 .pricing .section-head { margin-bottom: 0; }
 .pricing .note { font-size: .875rem; margin-top: .75rem; }
 .pricing .btn { margin-top: 1.75rem; }
+.pricing .price-refund {
+    display: flex;
+    align-items: flex-start;
+    gap: .75rem;
+    margin-top: 2rem;
+    padding: 1.1rem 1.25rem;
+    max-width: 30rem;
+    border-radius: var(--r-md);
+    border-left: 3px solid var(--gold);
+    background: rgba(255, 255, 255, .7);
+    color: var(--ink);
+    font-size: .95rem;
+    line-height: 1.55;
+}
+.pricing .price-refund .ico { flex: none; width: 22px; height: 22px; margin-top: .1rem; color: var(--gold-ink); }
 .price-groups { display: grid; gap: 1.25rem; }
 .price-card {
     position: relative;
