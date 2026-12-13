@@ -161,15 +161,14 @@
                 return;
             }
 
-            // Na primeira página sem filtros, o post marcado como destaque (ou o
-            // mais recente) abre a lista em tamanho grande.
+            // Na primeira página sem filtros, só o post marcado como destaque no
+            // painel abre a lista em tamanho grande. Sem marcação, todos os
+            // cartões têm o mesmo formato.
             const firstPage = state.page === 1 && !filters.length;
             const items = data.items.slice();
-            if (firstPage) {
-                const idx = items.findIndex((p) => p.featured);
-                if (idx > 0) items.unshift(items.splice(idx, 1)[0]);
-            }
-            grid.replaceChildren(...items.map((p, i) => card(p, { featured: firstPage && i === 0 })));
+            const idx = firstPage ? items.findIndex((p) => p.featured) : -1;
+            if (idx > 0) items.unshift(items.splice(idx, 1)[0]);
+            grid.replaceChildren(...items.map((p, i) => card(p, { featured: idx >= 0 && i === 0 })));
 
             const pages = Math.ceil(data.total / data.pageSize);
             if (pages > 1) {
